@@ -11,13 +11,14 @@ const PAGES = [
   [-147, -158, 'nanay_takot', 'Sa ilalim ng balete ko itinago ang takot ko.', 'I hid my fear under the balete.'],
   [-3, 134, 'nanay_bilin', 'Anak, kung may itlog na mabigat sa basket, huwag mong ibebenta.', 'Child, if an egg feels heavy, do not sell it.'],
 ];
-const ORDERS = [['tindahan', 10, 38], ['barangay hall', 12, -74], ['kapilya', 0, -112], ['tulay', 0, 138]];
+const ORDERS = [['tindahan', 5.5, 34], ['barangay hall', 9, -71], ['kapilya', 2, -111], ['tulay', 1.4, 139]];
 const MAP = [['Bahay', -10, 40], ['Tindahan', 10, 38], ['Kapilya', 0, -124], ['Brgy', 18, -74], ['Libingan', 110, -165], ['Balete', -150, -170], ['Akasya', -60, -130], ['Talon', -190, 150], ['Tulay', 0, 150]];
 const ROADS = [[0, -196, 0, -28], [-150, 0, 0, 0], [0, 0, 150, 0], [-150, -95, 110, -95], [-150, -165, -150, -95], [110, -147, 110, -95], [-172, 136, 0, 136]];
 // action, label, icon path, held
 const BTN = [['talk', 'Talk', 'M12 3c4 0 7 7 7 11a7 7 0 0 1-14 0c0-4 3-11 7-11z'], ['call', 'Call', 'M3 10v4h4l9 5V5L7 10zM19 9q3 3 0 6'], ['back', 'Refuse', 'M6 6l12 12M18 6L6 18'],
   ['use', 'Use', 'M4 20l7-7M14 4v3M20 10h-3M19 5l-3 3M11 8h.1M16 13h.1'], ['next', 'Switch', 'M4 8h13l-3-3M20 16H7l3 3'], ['tabi', 'Excuse me', 'M12 4v16M12 6l-6 9v5M12 6l6 9v5'],
   ['run', 'Run', 'M5 6l6 6-6 6M13 6l6 6-6 6', 1], ['inspect', 'Look', 'M2 12q10-12 20 0-10 12-20 0zM10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0', 1], ['shirt', 'Flip shirt', 'M8 4l-5 4 2 3 2-1v10h10V10l2 1 2-3-5-4q-4 3-8 0z', 1],
+  ['whistle', 'Whistle', 'M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'],
   ['bike', 'Bike', 'M2 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0M14 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0M6 16l4-8h5l3 8M10 8l5 8H6'], ['pause', 'Pause', 'M8 5v14M16 5v14']];
 const CSS = `#goal{top:176px;right:8px;border:2px solid #b9915c;border-radius:8px}
 #map,#stat{position:fixed;pointer-events:none;background:#0a1226d9;border:2px solid #b9915c}
@@ -41,11 +42,12 @@ canvas{touch-action:none}
 #pads [data-a=call]{--x:112px;--y:16px}#pads [data-a=back]{--x:26px;--y:112px}#pads [data-a=run]{--x:184px;--y:16px}
 #pads [data-a=use]{--x:104px;--y:92px}#pads [data-a=inspect]{--x:26px;--y:184px}#pads [data-a=next]{--x:180px;--y:92px}
 #pads [data-a=tabi]{--x:104px;--y:168px}#pads [data-a=shirt]{--x:180px;--y:168px}#pads [data-a=bike]{--x:256px;--y:16px}
+#pads [data-a=whistle]{--x:256px;--y:92px}
 #pads [data-a=pause]{left:calc(8px + env(safe-area-inset-left));top:8px;right:auto;bottom:auto;width:48px;height:48px;font-size:0;border-radius:8px}
 body.shop #pads,body.shop #stick{display:none}body.touch #guide,body.touch #shop .keys{display:none}
 body.touch{-webkit-user-select:none;-webkit-touch-callout:none}body.touch #menu{padding-left:0}#menu{place-content:safe center}
-body.touch #stat{top:8px;bottom:auto;left:calc(64px + env(safe-area-inset-left));font-size:16px;max-width:200px}
-body.touch #goal{top:8px;left:50%;right:auto;translate:-50%;width:max-content;max-width:min(320px,34vw)!important;font-size:15px!important;line-height:1.2;text-align:center!important}
+body.touch #stat{top:8px;bottom:auto;left:calc(64px + env(safe-area-inset-left));font-size:16px;max-width:165px}
+body.touch #goal{top:8px;left:50%;right:auto;translate:-50%;width:max-content;max-width:min(300px,30vw)!important;font-size:15px!important;line-height:1.2;text-align:center!important}
 body.touch #map{width:112px;height:112px;right:calc(8px + env(safe-area-inset-right))}
 body.touch #stick{top:calc(100% - 150px);left:calc(24px + env(safe-area-inset-left))}
 body.touch #item{display:none}body.touch.armed #item{display:block;left:auto;right:136px;top:100px;bottom:auto;font-size:15px}
@@ -54,7 +56,7 @@ body.touch #price{left:calc(50% - 60px);bottom:96px}
 @media(orientation:portrait){body.touch #goal{top:128px;max-width:80vw!important}body.touch #sub{left:8px;right:8px;bottom:260px}body.touch #price{left:50%;bottom:330px}body.touch #item{top:auto;bottom:260px}}
 @media(max-height:500px){header{padding:6px}h1{font-size:30px}.card{margin-top:8px}.card button{margin-top:6px;padding:4px;font-size:18px}}`;
 
-export function createPlus({ scene, body, market, story, cinema, eggs, shop, canvas }) {
+export function createPlus({ scene, body, market, story, cinema, eggs, shop, canvas, life }) {
   const make = (tag, id) => { const e = document.body.appendChild(document.createElement(tag)); e.id = id; return e; };
   make('style', 'plus').textContent = CSS;
   const map = make('canvas', 'map'), g = map.getContext('2d'), stat = make('div', 'stat');
@@ -96,7 +98,7 @@ export function createPlus({ scene, body, market, story, cinema, eggs, shop, can
 
   const paper = new THREE.MeshBasicMaterial({ color: 0xf1ddb0, side: THREE.DoubleSide });
   const pages = PAGES.map(p => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4), paper); m.position.set(p[0], 1.1, p[1]); scene.add(m); return { m, p }; });
-  let found = 0, order = null, wait = 45, t = 0, shown = '';
+  let buyer = null, found = 0, order = null, wait = 45, t = 0, shown = '';
   const dist = (x, z) => Math.hypot(body.position.x - x, body.position.z - z);
 
   function draw() {
@@ -109,6 +111,7 @@ export function createPlus({ scene, body, market, story, cinema, eggs, shop, can
     for (const [name, px, pz] of MAP) if (dist(px, pz) < 85) { dot(px, pz, '#b9915c', 5); const [sx, sy] = at(px, pz); g.fillStyle = '#f1ddb0'; g.fillText(name, sx, name === 'Bahay' ? sy + 24 : sy - 10); }
     for (const { m } of pages) if (m.visible) dot(m.position.x, m.position.z, '#ffffff', 5);
     const q = shop.target; if (q) dot(q.x, q.z, '#c77dff', 10);
+    for (const t of life.targets) dot(t.x, t.z, '#5fd0ff', 8);
     const goal = story.goal()[1]; if (goal) dot(goal.x, goal.z, '#e0433a', 10);
     if (order) dot(order[1], order[2], '#6fd36a', 10);
     const c = market.customer?.model.position; if (c) dot(c.x, c.z, '#ffd23f');
@@ -134,14 +137,14 @@ export function createPlus({ scene, body, market, story, cinema, eggs, shop, can
       if (order) {
         order[3] -= dt;
         if (dist(order[1], order[2]) < 5 && !market.customer && can(pressed, 'talk', 'Deliver') && market.take()) {
-          market.pay(40); coin(); order = null;
+          market.pay(40); coin(); order = null; buyer.leave(['Salamat! Ang init pa!', 'Thanks! Still warm!']);
           say('suki_salamat', 'Ang bilis mo! Heto ang bayad, may tip pa.', 'So fast! Here is payment with a tip. (+₱40)');
-        } else if (order[3] < 0) order = null;
+        } else if (order[3] < 0) { order = null; buyer.leave(['Ang tagal mo naman!', 'You took too long!']); }
       } else if (!story.busy && !market.customer && (wait -= dt) <= 0) {
-        order = [...ORDERS[Math.random() * ORDERS.length | 0], 120]; wait = 60;
+        order = [...ORDERS[Math.random() * ORDERS.length | 0], 120]; wait = 60; buyer = life.buyer(order[1], order[2]);
         say('suki_utos', 'Isko, hatiran mo naman ako ng balut!', `Delivery to the ${order[0]}: green dot on the map, then {talk}.`);
       }
-      const html = `₱${market.money} / ${market.goal} · ${eggs.filter(e => e.visible).length} itlog${shop.hint && `<br><small>${shop.hint}</small>`}<i style="width:${market.courage * 100}%"></i>`;
+      const html = `₱${market.money} / ${market.goal} · ${eggs.filter(e => e.visible).length} itlog<br><small>${story.clock}</small>${[shop.hint, life.hint].filter(Boolean).map(h => `<br><small>${h}</small>`).join('')}<i style="width:${market.courage * 100}%"></i>`;
       if (html !== shown) stat.innerHTML = shown = html;
       draw();
       if (touch.x || touch.y || touch.run) need.set('run', 'Run');

@@ -140,7 +140,7 @@ export function createCharacter(type, look = {}) { // look fixes shirt, skin, ha
     legs.forEach(([leg, knee], i) => {
       const a = phase + i * Math.PI, side = i ? 1 : -1;
       leg.rotation.x = Math.sin(a) * swing; knee.rotation.x = Math.max(0, Math.cos(a)) * swing * 1.4;
-      arms[i].rotation.set(-Math.sin(a) * swing * 0.7 - (i ? talk * 0.5 + (g.userData.reach ?? 0) : 0), 0, side * (0.02 + Math.sin(now * 1.6) * 0.01));
+      arms[i].rotation.set(-Math.sin(a) * swing * 0.7 - (i ? talk * 0.5 + (g.userData.reach ?? 0) + (g.userData.wave ?? 0) : 0) - (g.userData.raise ?? 0), 0, side * (0.02 + Math.sin(now * 1.6) * 0.01) + (i && g.userData.wave ? Math.sin(now * 8) * 0.35 : 0));
       arms[i].children[0].rotation.x = -0.15 - swing * 0.8 - (i ? talk * 0.4 : 0);
     });
     head.rotation.set(Math.sin(now * 9) * talk * 0.1 + Math.sin(now * 0.7) * 0.04, Math.sin(now * 0.45 + phase) * 0.14, snap ? 0.5 + Math.sin(now * 31) * 0.15 : Math.sin(now * 0.9) * 0.035);

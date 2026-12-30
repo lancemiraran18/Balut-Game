@@ -22,6 +22,7 @@ import { createScares, LEVELS } from './scares.js';
 import { tick } from './audio.js';
 import { createStory } from './story.js';
 import { createPlus } from './plus.js';
+import { createLife } from './life.js';
 const $ = id => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -61,7 +62,8 @@ const hands = createHands({ camera, basket, eggs, market, body });
 const story = createStory({ scene, body, camera, market, cinema, hands, world, bag });
 const shop = createShop({ scene, body, world, market, creatures, cinema });
 const scares = createScares({ camera, body });
-const plus = createPlus({ scene, body, market, story, cinema, eggs, shop, canvas: renderer.domElement });
+const life = createLife({ scene, body, camera, renderer, lamp, world, market, story, tik });
+const plus = createPlus({ life, scene, body, market, story, cinema, eggs, shop, canvas: renderer.domElement });
 const mum = createCharacter('tao', { shirt: 0x7a4a5a, skin: '#b98058', bun: true, who: /^nanay/, name: undefined });
 mum.position.set(-10.8, 0.05, 39); mum.rotation.y = Math.PI / 2; scene.add(mum);
 const levels = { Low: [0.75, 0], Medium: [1, 512], High: [1.5, 1024] };
@@ -190,6 +192,7 @@ renderer.setAnimationLoop(() => {
     camera.getWorldDirection(fwd); listen(body.position, fwd);
     camera.rotation.z = -(vel.x * c - vel.y * s) * 0.004 - (shop.riding ? input.lookX * 1.5 - shop.lean * 0.6 : 0); // lean into moves and turns
     scares.update(dt, !story.busy && !market.customer && !shop.open && !tik.riding);
+    life.update(dt, p, input, [mum, shop.keeper]);
   } else if (started || pad) {
     const live = buttons.filter(b => !b.hidden && !b.disabled);
     if (p.has('up')) sel += live.length - 1;

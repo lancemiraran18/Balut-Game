@@ -112,7 +112,7 @@ export function createShop({ scene, body, world, market, creatures, cinema }) {
     }
   }
   return {
-    get open() { return open; }, get riding() { return bike.riding; }, get oil() { return owned.oil; }, get lean() { return bike.lean; },
+    get keeper() { return jenny; }, get open() { return open; }, get riding() { return bike.riding; }, get oil() { return owned.oil; }, get lean() { return bike.lean; },
     get hint() { return HINT[step] ?? ''; },
     get target() { return step < 0 || step > 4 ? null : step < 3 ? { x: TRAIL[step][0], z: TRAIL[step][1] } : step === 3 ? boy.position : { x: 8, z: 38 }; },
     drive: bike.drive,

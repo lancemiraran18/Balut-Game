@@ -55,9 +55,21 @@ export function createTikbalang({ scene, body, bag, creatures }) {
         if (shirtOut) say('isko_baligtad', 'Binaligtad ko ang damit ko.', 'You turn your shirt inside out.');
         else say('isko_ayos', 'Inayos ko ang damit ko.', 'You turn your shirt right side out.');
       }
-      if (creatures.held === 2 && can(pressed, 'use', riding ? 'Dismount' : 'Ride')) {
+      const tamed = bag.hairs >= 3, away = Math.hypot(p.x - model.position.x, p.z - model.position.z);
+      // once tamed it comes when called
+      if (tamed && !riding && state !== 'called' && (state !== 'here' || away > 7) && can(pressed, 'whistle', 'Whistle')) {
+        state = 'called'; neigh(); stand(30, body.rotation.y + Math.PI + rand(-0.6, 0.6));
+      }
+      if (state === 'called') {
+        const m = model.position, dx = p.x - m.x, dz = p.z - m.z, d = Math.hypot(dx, dz), s = Math.min(d, 15 * dt) / (d || 1);
+        m.x += dx * s; m.z += dz * s; m.y = Math.abs(Math.sin(t * 13)) * 0.3; model.rotation.y = Math.atan2(dx, dz);
+        if ((beat -= dt) <= 0) { beat = 0.2; hoof(-dx * 0.3, -dz * 0.3, 1.4); }
+        if (d < 2.3) { state = 'here'; m.y = 0; neigh(); }
+      }
+      if ((riding || (state === 'here' && away < 3.5) || creatures.held === 2) && can(pressed, 'use', riding ? 'Dismount' : 'Ride')) {
         riding = !riding; neigh();
-        if (riding) vanish(); else model.visible = false;
+        vanish();
+        if (!riding) { state = 'here'; model.visible = true; model.position.set(p.x + Math.cos(body.rotation.y) * 1.8, 0, p.z - Math.sin(body.rotation.y) * 1.8); model.rotation.y = body.rotation.y + Math.PI; }
       }
       p.y = riding ? 1.1 : 0;
       if (state === 'loop' || shirtOut) need.set('shirt', 'Flip shirt');
