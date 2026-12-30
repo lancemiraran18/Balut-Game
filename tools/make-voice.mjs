@@ -10,7 +10,7 @@ import assert from 'node:assert';
 // speaker (the id up to the first _) -> Gemini voice
 const CAST = {
   nanay: 'Sulafat', isko: 'Puck', cust: 'Achird', tanod: 'Orus', engkanto: 'Algieba', multo: 'Enceladus', aswang: 'Algenib', rosa: 'Gacrux',
-  radio: 'Fenrir', jenny: 'Aoede', boyet: 'Leda',  narr: 'Charon', suki: 'Leda', lola: 'Gacrux', tsuper: 'Orus', bata: 'Puck', mang: 'Iapetus', ale: 'Sulafat', lasing: 'Umbriel', diwata: 'Vindemiatrix', nuno: 'Rasalgethi', duwende: 'Zephyr', kapre: 'Charon', tikbalang: 'Alnilam', puti: 'Achernar',
+  radio: 'Fenrir', jenny: 'Aoede', boyet: 'Leda',  narr: 'Charon', suki: 'Leda', lola: 'Gacrux', tsuper: 'Orus', bata: 'Puck', mang: 'Iapetus', ale: 'Sulafat', lasing: 'Umbriel', diwata: 'Vindemiatrix', nuno: 'Rasalgethi', duwende: 'Zephyr', kapre: 'Charon', tikbalang: 'Alnilam', puti: 'Achernar', folk: 'Leda', wakas: 'Charon',
 };
 const RADIO = 'old Filipino AM radio horror drama announcer, theatrical and urgent, suspense building to a warning';
 // id: [how to act it, what to say]. Most heard first, so a quota stop still leaves the common lines done.
@@ -136,6 +136,25 @@ const LINES = {
   jenny_paalam: ['natural Filipino acting that fits the line', "Balik ka, ha? Huwag kang magpapagabi."],
   narr_dalawa: ['natural Filipino acting that fits the line', "Ikalawang gabi. May bulung-bulungan na sa buong Malihim."],
   narr_tatlo: ['natural Filipino acting that fits the line', "Ikatlong gabi. Bilog ang buwan, at walang tumatahol na aso."],
+  mang_hingi: ['worried neighbor asking a favor', 'Nawala ang kampana ng kalabaw ko sa palayan.'],
+  mang_tapos: ['relieved and grateful', 'Salamat! Heto, para sa iyo.'],
+  bata_hingi: ['worried neighbor asking a favor', 'Kuya, nahulog ang trumpo ko sa tulay!'],
+  bata_tapos: ['relieved and grateful', 'Yehey! Ang trumpo ko!'],
+  lola_hingi: ['worried neighbor asking a favor', 'Apo, ipagtirik mo ng kandila ang lolo mo.'],
+  lola_tapos: ['relieved and grateful', 'Nakita ko siyang ngumiti. Salamat.'],
+  folk_takot_0: ['terrified shout', 'Ay! Tikbalang!'],
+  folk_takot_1: ['terrified shout', 'Susmaryosep!'],
+  folk_takot_2: ['terrified shout', 'Huwag po! Huwag po!'],
+  folk_takot_3: ['terrified shout', 'Takbo na!'],
+  folk_astig_0: ['amazed and excited', 'Astig! Paano mo nagawa yan?'],
+  folk_astig_1: ['amazed and excited', 'Tikbalang mo yan?!'],
+  folk_astig_2: ['amazed and excited', 'Pasakay naman!'],
+  folk_astig_3: ['amazed and excited', 'Idol na kita, Isko!'],
+  isko_tulog: ['rested and calm', 'Nakapagpahinga rin.'],
+  wakas_0: ['slow solemn storyteller', 'Buhay ka. Pero gabi-gabi, hati ka.'],
+  wakas_1: ['slow solemn storyteller', 'Malaya ka na.'],
+  wakas_2: ['slow solemn storyteller', 'Tapos na ang sumpa. Magpahinga ka na, Nanay.'],
+  wakas: ['slow solemn storyteller', 'Wakas.'],
 };
 
 const root = new URL('../', import.meta.url), out = new URL('voice/', root);

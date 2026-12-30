@@ -91,6 +91,13 @@ export async function loadVoice(download, progress) {
 }
 
 speechSynthesis.getVoices(); // warms up the async voice list
+// unvoiced chatter: shows only when no other line is on screen
+export function caption(tagalog, english) {
+  const sub = document.getElementById('sub');
+  if (sub.innerHTML) return;
+  sub.innerHTML = `${tagalog}<i>${english}</i>`;
+  clearTimeout(subTimer); subTimer = setTimeout(() => sub.innerHTML = '', 3500);
+}
 export function say(id, tagalog, english, { pitch = 1, rate = 1 } = {}) {
   const sub = document.getElementById('sub');
   sub.innerHTML = `${tagalog}<i>${icons(english)}</i>`;

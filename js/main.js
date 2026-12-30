@@ -39,9 +39,28 @@ camera.position.y = 1.6; camera.rotation.order = 'YXZ'; body.add(camera);
 const lamp = new THREE.PointLight(0xffa04a, 14, 22); lamp.position.set(0.55, 0.85, -0.45); lamp.shadow.bias = -0.004; lamp.shadow.camera.near = 0.1; body.add(lamp);
 const flame = new THREE.Mesh(new THREE.SphereGeometry(0.03), new THREE.MeshBasicMaterial({ color: 0xffd08a })); flame.position.copy(lamp.position); 
 const basket = new THREE.Group(); basket.position.set(0, 0.8, -0.45); body.add(basket);
-const weave = new THREE.MeshStandardMaterial({ color: 0x6e4a22, side: THREE.DoubleSide });
-basket.add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.18, 14, 1, true), weave));
-const bottom = new THREE.Mesh(new THREE.CircleGeometry(0.22, 14), weave); bottom.rotation.x = -Math.PI / 2; bottom.position.y = -0.09; basket.add(bottom);
+// woven rattan basket, cloth lining, salt pouches and a vinegar bottle
+const strip = document.createElement('canvas'); strip.width = strip.height = 64; const sg = strip.getContext('2d');
+sg.fillStyle = '#2e1c0c'; sg.fillRect(0, 0, 64, 64);
+for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+  const flat = (x + y) % 2, shade = sg.createLinearGradient(x * 8, y * 8, x * 8 + (flat ? 0 : 8), y * 8 + (flat ? 8 : 0));
+  shade.addColorStop(0, '#5a3a18'); shade.addColorStop(0.5, y % 3 ? '#b98a4a' : '#9a6c32'); shade.addColorStop(1, '#5a3a18');
+  sg.fillStyle = shade; sg.fillRect(x * 8 + (flat ? 0 : 1), y * 8 + (flat ? 1 : 0), flat ? 8 : 6, flat ? 6 : 8);
+}
+const rattan = new THREE.CanvasTexture(strip); rattan.wrapS = rattan.wrapT = THREE.RepeatWrapping; rattan.repeat.set(9, 2); rattan.colorSpace = THREE.SRGBColorSpace;
+const std = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, side: THREE.DoubleSide, ...o });
+const weave = std(0xffffff, { map: rattan, bumpMap: rattan, bumpScale: 2 }), cane = std(0x8a5e2c), linen = std(0xd8cfb8);
+const part = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); basket.add(o); return o; };
+const hoop = (r, tube, m, y) => part(new THREE.TorusGeometry(r, tube, 8, 48), m, 0, y).rotation.x = Math.PI / 2;
+part(new THREE.LatheGeometry([[0.2, -0.095], [0.245, -0.07], [0.285, 0], [0.3, 0.09]].map(p => new THREE.Vector2(...p)), 40), weave);
+part(new THREE.CircleGeometry(0.2, 40), weave, 0, -0.095).rotation.x = -Math.PI / 2;
+hoop(0.305, 0.012, weave, 0.108); hoop(0.29, 0.01, cane, 0.02); hoop(0.21, 0.014, cane, -0.092);
+for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, s = part(new THREE.CylinderGeometry(0.006, 0.006, 0.19, 5), cane, Math.sin(a) * 0.27, 0, Math.cos(a) * 0.27); s.rotation.order = 'YXZ'; s.rotation.set(0.35, a, 0); }
+part(new THREE.TorusGeometry(0.3, 0.014, 8, 40, Math.PI), weave, 0, 0.09, 0.06).rotation.x = 0.5; // handle
+part(new THREE.CylinderGeometry(0.25, 0.22, 0.02, 32), linen, 0, -0.065);
+for (const [x, z] of [[-0.2, 0.08], [-0.21, -0.03]]) { part(new THREE.SphereGeometry(0.032, 10, 8), linen, x, 0, z).scale.y = 0.8; part(new THREE.ConeGeometry(0.014, 0.03, 8), linen, x, 0.035, z); }
+part(new THREE.CylinderGeometry(0.028, 0.028, 0.14, 12), std(0x9fc4a0, { transparent: true, opacity: 0.7, roughness: 0.1 }), 0.22, 0.02, 0);
+part(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 10), std(0xb02a22), 0.22, 0.105, 0);
 const egg = new THREE.SphereGeometry(0.055, 10, 8).scale(1, 0.8, 1.25), shell = new THREE.MeshStandardMaterial({ color: 0xd9d6c3 });
 const eggs = [];
 for (let i = 0; i < 9; i++) { const e = new THREE.Mesh(egg, shell); e.position.set((i % 3 - 1) * 0.12, -0.02, (Math.floor(i / 3) - 1) * 0.12); e.rotation.y = i; basket.add(e); eggs.push(e); }
@@ -82,15 +101,17 @@ const nanay = () => say('nanay_umuwi', 'Anak, umuwi ka bago sumikat ang araw.', 
 let playing = false, started = false, pausedAt = 0, sel = 0;
 const buttons = [$('voice'), $('go'), $('quality')];
 const lock = () => { if (input.device === 'kb') renderer.domElement.requestPointerLock()?.catch?.(() => {}); };
+// replace 'Scare BGM.mp3' with your own file, same name
+const bgm = new Audio('Scare%20BGM.mp3'); bgm.loop = true; bgm.volume = 0.35;
 function play() {
   if ($('go').disabled) return; // the voice comes first
   if (!started) warp(); // the menu camera was panning
-  playing = true; $('menu').hidden = true; document.activeElement.blur(); startAudio(); lock();
+  playing = true; $('menu').hidden = true; document.activeElement.blur(); startAudio(); bgm.play().catch(() => {}); lock();
   if (!started) { started = true; plus.intro(nanay); }
 }
 function pause() {
   if (!playing) return;
-  playing = false; pausedAt = performance.now(); pauseAudio(); document.exitPointerLock();
+  playing = false; pausedAt = performance.now(); pauseAudio(); bgm.pause(); document.exitPointerLock();
   $('menu').hidden = false; $('go').textContent = 'Resume'; $('msg').textContent = `Paused. ₱${market.money} of ₱${market.goal} for Nanay's medicine.`; sel = $('voice').hidden ? 0 : 1; // Resume
 }
 $('go').onclick = play;
@@ -115,6 +136,13 @@ async function setupVoice(download) {
 }
 $('voice').onclick = () => setupVoice(true);
 setupVoice(false);
+const root = document.documentElement, fullButton = document.createElement('button');
+fullButton.textContent = 'Full screen'; $('quality').after(fullButton); buttons.push(fullButton);
+fullButton.onclick = () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (root.requestFullscreen) return root.requestFullscreen().catch(() => {});
+  $('msg').textContent = 'This browser has no full screen. On iPhone: Share, then Add to Home Screen.';
+};
 const scareButton = document.createElement('button'); $('quality').after(scareButton); buttons.push(scareButton);
 const scareText = () => scareButton.textContent = `Jumpscares: ${LEVELS[scares.level]}`;
 scareButton.onclick = () => { scares.level = (scares.level + 1) % 3; scareText(); }; scareText();
@@ -191,7 +219,7 @@ renderer.setAnimationLoop(() => {
     camera.position.y = 1.6 + ((story.silent && !tik.riding) || shop.riding ? 0 : Math.abs(Math.sin(bob)) * 0.045);
     camera.getWorldDirection(fwd); listen(body.position, fwd);
     camera.rotation.z = -(vel.x * c - vel.y * s) * 0.004 - (shop.riding ? input.lookX * 1.5 - shop.lean * 0.6 : 0); // lean into moves and turns
-    scares.update(dt, !story.busy && !market.customer && !shop.open && !tik.riding);
+    scares.update(dt, !story.busy && !market.customer && !market.calling && !life.buying && !shop.open && !tik.riding);
     life.update(dt, p, input, [mum, shop.keeper]);
   } else if (started || pad) {
     const live = buttons.filter(b => !b.hidden && !b.disabled);

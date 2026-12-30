@@ -133,7 +133,7 @@ export function buildWorld(scene) {
 
   // walk-in buildings: four walls, a doorway on side e, w or s, a door that swings in
   const doors = [];
-  function room(x, z, w, d, h, side, color, map) {
+  function room(x, z, w, d, h, side, color, map, open) {
     const wall = mat(color, map && { map });
     for (const [name, cx, cz, len, ax] of [['n', x, z - d / 2, w, 1], ['s', x, z + d / 2, w, 1], ['w', x - w / 2, z, d, 0], ['e', x + w / 2, z, d, 0]]) {
       const part = (off, l, y = h / 2, tall = h, solid = true) => {
@@ -144,6 +144,7 @@ export function buildWorld(scene) {
       if (name !== side) { part(0, len); continue; }
       const l = (len - 1.6) / 2;
       part(-0.8 - l / 2, l); part(0.8 + l / 2, l); part(0, 1.6, (h + 2.3) / 2, h - 2.3, false);
+      if (open) continue;
       const pivot = new THREE.Group(), leaf = new THREE.Mesh(new THREE.BoxGeometry(1.56, 2.28, 0.07).translate(0.8, 1.15, 0), mat(0xffffff, { map: door }));
       pivot.position.set(cx - (ax ? 0.8 : 0), 0, cz - (ax ? 0 : 0.8)); pivot.add(leaf); scene.add(pivot);
       const shut = ax ? 0 : -PI / 2; pivot.rotation.y = shut;
@@ -169,7 +170,7 @@ export function buildWorld(scene) {
   box(0.06, 0.8, 0.09, 0x2a1a0c, -12.85, 2, 40); box(0.06, 0.09, 0.5, 0x2a1a0c, -12.85, 2.15, 40);
 
   // tindahan
-  room(10, 38, 4, 4, 3, 'w', 0x3f6a6a);
+  room(10, 38, 4, 4, 3, 'w', 0x3f6a6a, null, true);
   for (const y of [0.7, 1.3, 1.9]) {
     box(0.4, 0.06, 3.4, 0x5a3a20, 11.6, y, 38);
     for (let z = 36.6; z < 39.6; z += 0.45) box(0.2, 0.28, 0.2, pick([0x7a5a2a, 0x2f5a4a, 0x8a3b2e, 0xb8a878]), 11.6, y + 0.17, z);

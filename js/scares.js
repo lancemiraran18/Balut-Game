@@ -23,6 +23,7 @@ export function createScares({ camera, body }) {
     set level(v) { level = v; try { localStorage.setItem('scares', v); } catch {} },
     update(dt, ok) {
       cool -= dt;
+      if (!ok) cool = Math.max(cool, 20); // no random scare right before or after a customer
       if (!live) {
         if (!ok || level === 2) return;
         const i = PLACES.findIndex(([x, z, r]) => Math.hypot(body.position.x - x, body.position.z - z) < r);

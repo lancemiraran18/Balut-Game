@@ -8,7 +8,7 @@ import { input, rumble } from './input.js';
 const rand = (a, b) => a + Math.random() * (b - a);
 export const HOME = { x: -6, z: 40 };
 const GOAL = 150, PRICE = 25;
-const MIX = [[48, 'tao'], [12, 'tanod'], [13, 'engkanto'], [13, 'multo'], [14, 'aswang']];
+const MIX = [[48, 'tao'], [12, 'tanod'], [13, 'engkanto'], [13, 'multo'], [11, 'aswang'], [3, 'balatkayo']];
 function roll() {
   const forced = new URLSearchParams(location.search).get('who'); // testing: ?who=aswang
   if (forced) return forced;
@@ -67,8 +67,8 @@ export function createMarket({ scene, body, world, eggs }) {
     for (let i = 0; i < 20; i++) {
       const a = body.rotation.y + rand(-1, 1) * (0.5 + i * 0.13), x = body.position.x - Math.sin(a) * 17, z = body.position.z - Math.cos(a) * 17;
       if (!world.free(x, z)) continue;
-      const names = Object.keys(KINDS), kind = type === 'tao' ? names[Math.random() * names.length | 0] : '';
-      const model = createCharacter(type, kind ? { kind } : {}); model.position.set(x, 0, z); scene.add(model);
+      const names = Object.keys(KINDS), kind = type === 'tao' || type === 'balatkayo' ? names[Math.random() * names.length | 0] : '';
+      const model = createCharacter(type === 'balatkayo' ? 'aswang' : type, kind ? { kind } : {}); model.position.set(x, 0, z); scene.add(model);
       c = { type, kind, model, tries: 0, state: 'come', t: 0, pitch: rand(0.8, 1.2) };
       return;
     }
@@ -89,7 +89,7 @@ export function createMarket({ scene, body, world, eggs }) {
     else if (c.type === 'tanod') { say('tanod_bukas', 'Bukas na ang bayad, ha?', "I'll pay tomorrow, okay?", { pitch: 0.7 }); leave(); }
     else if (c.type === 'engkanto') { money += 50; courage = 1; coin(); say('engkanto_mabait', 'Mabait kang bata.', 'You are a kind child. (A heavy coin, +₱50. Your flame burns bright.)', { pitch: 1.4, rate: 0.85 }); leave(); }
     else if (c.type === 'multo') { say('multo_salamat', 'Salamat...', 'The coins in your palm are dry leaves.', { pitch: 0.7, rate: 0.6 }); leave(); }
-    else { say('aswang_sariwa', 'Mas gusto ko ang sariwa.', 'I like my food fresher.', { pitch: 0.4, rate: 0.8 }); chase(); }
+    else { say('aswang_sariwa', 'Mas gusto ko ang sariwa.', 'I like my food fresher.', { pitch: 0.4, rate: 0.8 }); c.model.userData.snarl = true; chase(); }
     if (money >= GOAL && !told) { told = true; setTimeout(() => say('isko_sapat', "Sapat na 'to sa gamot ni Nanay.", 'Enough for the medicine. Head home.'), 4000); }
   }
   function refuse() {
@@ -114,7 +114,7 @@ export function createMarket({ scene, body, world, eggs }) {
     restock() { eggs.forEach(e => { e.visible = true; e.material = warm; }); },
     get soldCold() { return soldCold; },
     pay(amount) { money += amount; coin(); },
-    get money() { return money; }, get courage() { return courage; }, get customer() { return c; },
+    get money() { return money; }, get courage() { return courage; }, get customer() { return c; }, get calling() { return due > 0; },
     update(dt, pressed) {
       if (c?.state !== 'chase') courage = Math.min(1, courage + dt * 0.02);
       if (!c && !due && can(pressed, 'call', 'Call')) {
@@ -122,7 +122,7 @@ export function createMarket({ scene, body, world, eggs }) {
         else {
           say('isko_call', 'Baluuut! Penoy!', 'Balut! Penoy!', { rate: 0.6 });
           next = roll(); due = rand(2, 4);
-          if (next !== 'tao' && next !== 'tanod') hush(9); // the night goes quiet first
+          if (next !== 'tao' && next !== 'tanod' && next !== 'balatkayo') hush(9); // the night goes quiet first
         }
       }
       if (due && (due -= dt) <= 0) { due = 0; spawn(next); }
@@ -161,6 +161,7 @@ export function createMarket({ scene, body, world, eggs }) {
         c.model.userData.reach = Math.min(1.3, c.t * 1.5);
         if (c.t < 2.4) return;
         c.bill?.removeFromParent(); c.model.userData.reach = 0; sell();
+      } else if (c.state === 'leave') {
         if (c.type !== 'multo') walk(-1.3, dt);
         if (c.t > (c.type === 'multo' ? 1.5 : 6)) remove();
       } else {

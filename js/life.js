@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { can } from './input.js';
 import { createCharacter, disposeCharacter } from './characters.js';
-import { say, coin, gong, stinger, talking } from './audio.js';
+import { say, caption, coin, gong, stinger, talking } from './audio.js';
 
 const R = Math.random, pick = a => a[R() * a.length | 0];
 const KIND = ['lola', 'tsuper', 'bata', 'magsasaka', 'tindera', 'lasing'];
@@ -12,9 +12,9 @@ const HELLO = [['Gabi na, Isko.', 'It is late, Isko.'], ['May narinig ka ba?', '
 const CALL = [['Ang ingay mo!', 'So loud!'], ['Bukas na ako bibili.', 'I will buy tomorrow.'], ['Shh! Baka marinig ka NILA.', 'Shh! THEY might hear you.']];
 const STARE = [['Bakit ka nakatitig?', 'Why are you staring?'], ['May dumi ba ako?', 'Is there something on my face?']];
 const QUESTS = [
-  { at: [-3.4, -20], kind: 'magsasaka', item: [42, 13], name: 'Find the carabao bell in the paddies', pay: 40, ask: ['Nawala ang kampana ng kalabaw ko sa palayan.', 'I lost my carabao bell in the rice paddies.'], done: ['Salamat! Heto, para sa iyo.', 'Thank you! This is for you.'] },
-  { at: [-3.4, 62], kind: 'bata', item: [1.2, 146], name: 'Find the spinning top on the bridge', pay: 30, ask: ['Kuya, nahulog ang trumpo ko sa tulay!', 'I dropped my spinning top on the bridge!'], done: ['Yehey! Ang trumpo ko!', 'Yay! My top!'] },
-  { at: [-3.4, -88], kind: 'lola', item: [110, -156], name: 'Light a candle at the cemetery', pay: 70, ask: ['Apo, ipagtirik mo ng kandila ang lolo mo.', 'Child, light a candle for my husband.'], done: ['Nakita ko siyang ngumiti. Salamat.', 'I saw him smile. Thank you.'] },
+  { at: [-3.4, -20], kind: 'magsasaka', voice: 'mang', item: [42, 13], name: 'Find the carabao bell in the paddies', pay: 40, ask: ['Nawala ang kampana ng kalabaw ko sa palayan.', 'I lost my carabao bell in the rice paddies.'], done: ['Salamat! Heto, para sa iyo.', 'Thank you! This is for you.'] },
+  { at: [-3.4, 62], kind: 'bata', voice: 'bata', item: [1.2, 146], name: 'Find the spinning top on the bridge', pay: 30, ask: ['Kuya, nahulog ang trumpo ko sa tulay!', 'I dropped my spinning top on the bridge!'], done: ['Yehey! Ang trumpo ko!', 'Yay! My top!'] },
+  { at: [-3.4, -88], kind: 'lola', voice: 'lola', item: [110, -156], name: 'Light a candle at the cemetery', pay: 70, ask: ['Apo, ipagtirik mo ng kandila ang lolo mo.', 'Child, light a candle for my husband.'], done: ['Nakita ko siyang ngumiti. Salamat.', 'I saw him smile. Thank you.'] },
 ];
 const radial = (a, b) => {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
@@ -74,21 +74,14 @@ export function createLife({ scene, body, camera, renderer, lamp, world, market,
   swarm.frustumCulled = false; scene.add(swarm);
 
   // people: everyone gets a speech bubble and can raise their arms
-  const bubbles = new Map(), folk = [], busy = new WeakMap();
-  function bubble(g, [tl, en]) {
-    bubbles.get(g)?.s.removeFromParent();
-    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
-    x.fillStyle = '#120b05e6'; x.fillRect(0, 0, 512, 128); x.fillStyle = '#c9a86a'; x.fillRect(0, 122, 512, 6); x.textAlign = 'center';
-    x.font = "44px 'Patrick Hand', cursive"; x.fillText(tl, 256, 56, 488); x.font = "30px 'Patrick Hand', cursive"; x.fillStyle = '#9d8a66'; x.fillText(en, 256, 100, 488);
-    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, fog: false })); s.scale.set(2.1, 0.525, 1); s.position.y = 2.3; s.renderOrder = 9;
-    g.add(s); bubbles.set(g, { s, t: 3.5 });
-  }
+  const folk = [], busy = new WeakMap();
+  const WHO = { lola: 'Lola', tsuper: 'Tsuper', bata: 'Bata', magsasaka: 'Magsasaka', tindera: 'Tindera', lasing: 'Lasing' };
+  const bubble = (g, [tl, en]) => caption(`${WHO[g.userData.kind] ?? 'Kapitbahay'}: ${tl}`, en);
   function person(x, z, kind = pick(KIND)) {
-    const g = createCharacter('tao', { kind, who: /^_/, name: undefined }); g.position.set(x, 0, z); scene.add(g);
+    const g = createCharacter('tao', { kind, who: /^_/, name: undefined }); g.position.set(x, 0, z); g.userData.kind = kind; scene.add(g);
     const p = { g, cool: 0 }; folk.push(p); return p;
   }
-  const drop = p => { bubbles.delete(p.g); folk.splice(folk.indexOf(p), 1); disposeCharacter(p.g); };
+  const drop = p => { folk.splice(folk.indexOf(p), 1); disposeCharacter(p.g); };
   [[6.6, 41.2, 'lasing'], [-5.2, -9, 'lola'], [5.4, -40, 'tsuper'], [4.6, -108, 'tindera'], [-1.7, 135, 'magsasaka'], [6, 18, 'bata']].forEach(a => person(...a));
 
   const orb = () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color: 0x7fe0ff }))); const s = new THREE.Sprite(halo); s.scale.setScalar(1.4); g.add(s); g.visible = false; scene.add(g); return g; };
@@ -103,6 +96,7 @@ export function createLife({ scene, body, camera, renderer, lamp, world, market,
       const p = person(x, z); p.buyer = true;
       return { leave(line) { p.buyer = false; p.gone = 4; bubble(p.g, line); } };
     },
+    get buying() { return folk.some(p => p.buyer && dist(p.g.position.x, p.g.position.z) < 8); },
     get hint() { const q = quests.find(q => q.state === 1 || q.state === 2); return q ? (q.state === 1 ? q.name : 'Return to the one who asked') : ''; },
     get targets() { return quests.filter(q => q.state < 3).map(q => q.state === 1 ? { x: q.item[0], z: q.item[1] } : q.giver.g.position); },
     update(dt, pressed, input, others) {
@@ -117,7 +111,6 @@ export function createLife({ scene, body, camera, renderer, lamp, world, market,
         flies[o] += Math.sin(time + i) * dt * 0.25; flies[o + 2] += Math.cos(time * 0.8 + i * 2) * dt * 0.25;
       }
       swarm.geometry.attributes.position.needsUpdate = true;
-      for (const [g, b] of bubbles) if ((b.t -= dt) <= 0 || !g.parent) { b.s.removeFromParent(); b.s.material.map.dispose(); b.s.material.dispose(); bubbles.delete(g); }
 
       const customer = market.customer?.model;
       for (const g of [...folk.map(p => p.g), customer, ...others].filter(Boolean)) {
@@ -131,7 +124,7 @@ export function createLife({ scene, body, camera, renderer, lamp, world, market,
         if (tik.riding && m.wait <= 0) {
           m.wait = 12; m.act = 3; m.fear = R() < 0.5;
           const line = pick(m.fear ? SCARED : WOW); bubble(g, line);
-          if (!wowed || (R() < 0.3 && !talking()[1])) { wowed = true; say(m.fear ? 'folk_takot' : 'folk_astig', ...line, { pitch: m.fear ? 1.4 : 1 }); }
+          if (!wowed || (R() < 0.3 && !talking()[1])) { wowed = true; say(`folk_${m.fear ? 'takot' : 'astig'}_${(m.fear ? SCARED : WOW).indexOf(line)}`, ...line, { pitch: m.fear ? 1.4 : 1 }); }
         } else if (mine && !tik.riding && m.hi <= 0) {
           if (pressed.has('call')) { m.hi = 8; bubble(g, pick(CALL)); }
           else if (input.inspect && d < 4) { m.hi = 8; bubble(g, pick(STARE)); }
@@ -149,8 +142,8 @@ export function createLife({ scene, body, camera, renderer, lamp, world, market,
         if (q.state === 1 && dist(...q.item) < 2.2) { q.state = 2; coin(); }
         const g = q.giver.g;
         if (!free || q.state === 1 || q.state === 3 || dist(g.position.x, g.position.z) > 2.8 || !can(pressed, 'talk', q.state ? 'Give' : 'Help')) continue;
-        if (q.state === 0) { q.state = 1; bubble(g, q.ask); say('quest_ask', ...q.ask); }
-        else { q.state = 3; market.pay(q.pay); gong(); bubble(g, q.done); say('quest_done', q.done[0], `${q.done[1]} (+₱${q.pay})`); }
+        if (q.state === 0) { q.state = 1; bubble(g, q.ask); say(`${q.voice}_hingi`, ...q.ask); }
+        else { q.state = 3; market.pay(q.pay); gong(); bubble(g, q.done); say(`${q.voice}_tapos`, q.done[0], `${q.done[1]} (+₱${q.pay})`); }
       }
 
       // sleep on Isko's bed: one hour passes and courage returns
