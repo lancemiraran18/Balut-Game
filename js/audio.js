@@ -41,10 +41,11 @@ export function startAudio() {
   every(9, 20, t => tone(360, t, 1.8, 0.2, { type: 'triangle', to: 520, out: at(rand(-60, 60), -70) }));
   every(6, 15, t => tone(85, t, 0.7, 0.08, { type: 'sawtooth', to: 140, out: at(-14, rand(-30, 30)) }));
 }
-const NOISE = { sip: [3, 0.14, 2.6, 0.1, 0.18], salt: [9, 0.05, 4, 0.03, 0.12], munch: [5, 0.17, 0.5, 0.09, 0.4], paper: [3, 0.09, 2.2, 0.06, 0.22] };
+const NOISE = { sip: [3, 0.14, 2.6, 0.1, 0.18], salt: [9, 0.05, 4, 0.03, 0.12], munch: [5, 0.17, 0.5, 0.09, 0.4], paper: [3, 0.09, 2.2, 0.06, 0.22], bump: [2, 0.05, 0.3, 0.2, 0.6] };
 export function sfx(kind) {
   if (!ctx) return;
   const now = ctx.currentTime;
+  if (kind === 'bell') return [0, 0.16].forEach(d => tone(2100, now + d, 0.5, 0.07, { type: 'triangle' }));
   if (kind === 'horn') return [0, 0.4].forEach(d => [440, 554].forEach(f => tone(f, now + d, 0.3, 0.03, { type: 'square' })));
   if (kind === 'rooster') return [[500, 700], [700, 900], [950, 600]].forEach(([f, to], i) => tone(f, now + i * 0.22, i === 2 ? 0.9 : 0.2, 0.04, { type: 'sawtooth', to }));
   const [n, gap, playbackRate, dur, peak] = NOISE[kind];

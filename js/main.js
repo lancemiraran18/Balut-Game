@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { input, poll } from './input.js';
+import { input, poll, opt } from './input.js';
 import { icons, mountGuide } from './icons.js';
 import { buildWorld } from './world.js';
 import { startAudio, pauseAudio, footstep, listen, say, hoof, loadVoice } from './audio.js';
@@ -59,9 +59,9 @@ const aswang = createAswang({ scene, body, camera, market, world });
 const cinema = createCinema({ renderer, scene, camera, body, market });
 const hands = createHands({ camera, basket, eggs, market, body });
 const story = createStory({ scene, body, camera, market, cinema, hands, world, bag });
-const shop = createShop({ body, market, creatures });
+const shop = createShop({ scene, body, world, market, creatures, cinema });
 const scares = createScares({ camera, body });
-const plus = createPlus({ scene, body, market, story, cinema, eggs, canvas: renderer.domElement });
+const plus = createPlus({ scene, body, market, story, cinema, eggs, shop, canvas: renderer.domElement });
 const mum = createCharacter('tao', { shirt: 0x7a4a5a, skin: '#b98058', bun: true, who: /^nanay/, name: undefined });
 mum.position.set(-10.8, 0.05, 39); mum.rotation.y = Math.PI / 2; scene.add(mum);
 const levels = { Low: [0.75, 0], Medium: [1, 512], High: [1.5, 1024] };
@@ -132,6 +132,7 @@ const vel = new THREE.Vector2(); // x, z in metres per second
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05); time += dt;
   const hasPad = poll(dt), p = input.pressed, pad = input.device === 'pad';
+  input.lookX *= opt.look; input.lookY *= opt.look;
   if (p.has('hide')) toggleGuide();
   if (playing) {
     if (p.has('pause')) pause();
@@ -171,6 +172,7 @@ renderer.setAnimationLoop(() => {
     const wantX = (input.moveX * c + input.moveY * s) * speed, wantZ = (input.moveY * c - input.moveX * s) * speed;
     const k = 1 - Math.exp(-dt * (shop.riding ? (wantX || wantZ ? 1.8 : 0.9) : wantX || wantZ ? 9 : 12));
     vel.x += (wantX - vel.x) * k; vel.y += (wantZ - vel.y) * k;
+    if (shop.riding) shop.drive(dt, input, vel);
     const { x: px, z: pz } = body.position;
     if (world.free(px + vel.x * dt, body.position.z)) body.position.x += vel.x * dt; else vel.x = 0;
     if (world.free(body.position.x, pz + vel.y * dt)) body.position.z += vel.y * dt; else vel.y = 0;
@@ -185,7 +187,7 @@ renderer.setAnimationLoop(() => {
     }
     camera.position.y = 1.6 + ((story.silent && !tik.riding) || shop.riding ? 0 : Math.abs(Math.sin(bob)) * 0.045);
     camera.getWorldDirection(fwd); listen(body.position, fwd);
-    camera.rotation.z = -(vel.x * c - vel.y * s) * 0.004 - (shop.riding ? input.lookX * 1.5 : 0); // lean into moves and turns
+    camera.rotation.z = -(vel.x * c - vel.y * s) * 0.004 - (shop.riding ? input.lookX * 1.5 - shop.lean * 0.6 : 0); // lean into moves and turns
     scares.update(dt, !story.busy && !market.customer && !shop.open && !tik.riding);
   } else if (started || pad) {
     const live = buttons.filter(b => !b.hidden && !b.disabled);

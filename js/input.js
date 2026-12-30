@@ -1,4 +1,5 @@
 export const input = { device: 'kb', moveX: 0, moveY: 0, lookX: 0, lookY: 0, run: false, inspect: false, pressed: new Set() };
+export const opt = { look: 1, stick: 1 };
 export const touch = { on: false, x: 0, y: 0, lx: 0, ly: 0 };
 const DEAD = 0.15, keys = {};
 const KEYS = { KeyE: 'talk', KeyQ: 'back', Space: 'call', Escape: 'pause', Digit1: 'item1', Digit2: 'item2', Digit3: 'item3', KeyT: 'tabi', KeyH: 'hide', KeyB: 'bike', Digit4: 'item4', Digit5: 'item5', ArrowUp: 'up', ArrowDown: 'down' };

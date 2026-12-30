@@ -35,7 +35,7 @@ function banknote(price) {
   const g = cv.getContext('2d'); g.fillStyle = price > 25 ? '#6fae6a' : '#e08a4a'; g.fillRect(0, 0, 128, 60);
   g.strokeStyle = '#fff8'; g.lineWidth = 4; g.strokeRect(5, 5, 118, 50); g.fillStyle = '#222'; g.font = '30px serif'; g.fillText('₱' + price, 14, 42);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.08), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide }));
-  m.position.set(0.25, 1.22, 0.62); m.rotation.x = -1.1; return m;
+  m.position.set(0.27, 1.31, 0.6); m.rotation.x = -1.1; return m;
 }
 
 export function createMarket({ scene, body, world, eggs }) {

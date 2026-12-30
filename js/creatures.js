@@ -142,7 +142,8 @@ export function createCreatures({ scene, body, camera, market, bag }) {
       if (pressed.has('use') && held === 0 && salt > 0 && !cloud) throwSalt();
       if (cloud) moveCloud(dt);
       // the AM radio at the sari-sari store teaches the rule
-      if (!market.customer && near({ x: 7, z: 38 }) < 6 && (!heard || pressed.has('talk'))) {
+      const radio = near({ x: 7, z: 38 }); if (radio > 14) heard = false;
+      if (!market.customer && radio < 9 && !heard) {
         heard = true;
         say(...RADIO[episode++ % RADIO.length], { pitch: 0.8 });
       }

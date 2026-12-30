@@ -153,7 +153,7 @@ export function createStory({ scene, body, camera, market, cinema, hands, world,
 
       if (!phase) {
         t += dt;
-        if (titled !== night && t > (night === 1 ? 13 : 0.2)) { titled = night; cinema.show(NIGHT[night - 1], null, 3.5); }
+        if (titled !== night && t > (night === 1 ? 13 : 0.2)) { titled = night; if (night > 1) say(...[['narr_dalawa', 'Ikalawang gabi. May bulung-bulungan na sa buong Malihim.', 'Night two. All Malihim is whispering.'], ['narr_tatlo', 'Ikatlong gabi. Bilog ang buwan, at walang tumatahol na aso.', 'Night three. A full moon, and no dog barks.']][night - 2]); cinema.show(NIGHT[night - 1], null, 3.5); }
         if (night === 1 && t > 19 && once('eat')) { step = 1; hands.hold(true); cinema.show('', null, 40); tutor(); }
         if (step && pressed.has('talk')) {
           step === 1 ? crack() : sfx(['sip', 'salt', 'munch'][step - 2]); hands.eat(step);

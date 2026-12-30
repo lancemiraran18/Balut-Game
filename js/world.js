@@ -324,5 +324,5 @@ export function buildWorld(scene) {
   const spots = { bahay: [0, 46, 0], tindahan: [2, 38, -PI / 2], kapilya: [0, -100, 0], barangay: [6, -74, -PI / 2], palayan: [60, 2, PI], kawayanan: [-70, 0, PI / 2],
     akasya: [-60, -108, 0], balete: [-150, -152, 0], sementeryo: [110, -138, 0], tulay: [0, 134, PI], talon: [-168, 136, PI / 2], punso: [22, 12, 0], diwata: [-180, 140, 2.18], talahib: [55, -96, 0], santelmo: [-40, 131, PI], kapitbahay: [0, -18, 0], aswang: [54, 1, PI / 2] };
   const wading = (x, z) => x > 30 && x < 150 && z > 8 && z < 110 && x % 24 > 3;
-  return { free, update, spots, wading };
+  return { free, update, spots, wading, block };
 }

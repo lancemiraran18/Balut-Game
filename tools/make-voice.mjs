@@ -10,7 +10,7 @@ import assert from 'node:assert';
 // speaker (the id up to the first _) -> Gemini voice
 const CAST = {
   nanay: 'Sulafat', isko: 'Puck', cust: 'Achird', tanod: 'Orus', engkanto: 'Algieba', multo: 'Enceladus', aswang: 'Algenib', rosa: 'Gacrux',
-  radio: 'Fenrir',  narr: 'Charon', suki: 'Leda', lola: 'Gacrux', tsuper: 'Orus', bata: 'Puck', mang: 'Iapetus', ale: 'Sulafat', lasing: 'Umbriel', diwata: 'Vindemiatrix', nuno: 'Rasalgethi', duwende: 'Zephyr', kapre: 'Charon', tikbalang: 'Alnilam', puti: 'Achernar',
+  radio: 'Fenrir', jenny: 'Aoede', boyet: 'Leda',  narr: 'Charon', suki: 'Leda', lola: 'Gacrux', tsuper: 'Orus', bata: 'Puck', mang: 'Iapetus', ale: 'Sulafat', lasing: 'Umbriel', diwata: 'Vindemiatrix', nuno: 'Rasalgethi', duwende: 'Zephyr', kapre: 'Charon', tikbalang: 'Alnilam', puti: 'Achernar',
 };
 const RADIO = 'old Filipino AM radio horror drama announcer, theatrical and urgent, suspense building to a warning';
 // id: [how to act it, what to say]. Most heard first, so a quota stop still leaves the common lines done.
@@ -120,6 +120,22 @@ const LINES = {
   tanod_utos: ['natural Filipino acting that fits the line, horror story', "Isko, patayin mo ang manananggal. Asinan mo ang ibabang katawan niya."],
   isko_mgapaa: ['natural Filipino acting that fits the line, horror story', "Mga paa..."],
   isko_tubig: ['natural Filipino acting that fits the line, horror story', "Nakuha ko na ang tubig."],
+  jenny_bati: ['natural Filipino acting that fits the line', "Uy, Isko! Gabi na, bili ka muna."],
+  jenny_aso: ['natural Filipino acting that fits the line', "Tatlong gabi nang walang tumatahol na aso. Kinikilabutan ako."],
+  jenny_rosa: ['natural Filipino acting that fits the line', "Si Aling Rosa, hindi na lumalabas kapag araw. Nakakapagtaka."],
+  jenny_nanay: ['natural Filipino acting that fits the line', "Ang nanay mo ang pinakamaganda noon sa Malihim. Tapos bigla siyang nagbago."],
+  jenny_lolo: ['natural Filipino acting that fits the line', "Sabi ng lolo ko, ang sumpa raw ay naipapasa sa pagkain."],
+  isko_tsinelas: ['natural Filipino acting that fits the line', "Tsinelas ni Boyet ito. Papunta sa sementeryo ang bakas."],
+  isko_bakas: ['natural Filipino acting that fits the line', "Maliliit na yapak, hindi sa tao. Patungo sa balete."],
+  boyet_takot: ['natural Filipino acting that fits the line', "Kuya Isko! Ayaw akong pauwiin ng mga maliliit na tao."],
+  jenny_boyet: ['natural Filipino acting that fits the line', "Isko, tulungan mo ako! Hindi pa umuuwi ang anak kong si Boyet. Huli siyang nakita sa kapilya."],
+  jenny_kulang: ['natural Filipino acting that fits the line', "Kulang ang pera mo, suki. Bawal utang dito."],
+  jenny_bili: ['natural Filipino acting that fits the line', "Salamat, suki. Ingat ka sa daan."],
+  boyet_uwi: ['natural Filipino acting that fits the line', "Salamat po, kuya. Uwi na po tayo."],
+  jenny_salamat: ['natural Filipino acting that fits the line', "Boyet, anak ko! Salamat, Isko. Sa iyo na ang anting-anting ng lola niya."],
+  jenny_paalam: ['natural Filipino acting that fits the line', "Balik ka, ha? Huwag kang magpapagabi."],
+  narr_dalawa: ['natural Filipino acting that fits the line', "Ikalawang gabi. May bulung-bulungan na sa buong Malihim."],
+  narr_tatlo: ['natural Filipino acting that fits the line', "Ikatlong gabi. Bilog ang buwan, at walang tumatahol na aso."],
 };
 
 const root = new URL('../', import.meta.url), out = new URL('voice/', root);

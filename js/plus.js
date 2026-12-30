@@ -1,6 +1,6 @@
 // Minimap, status bar, touch controls, intro, Nanay's diary pages and delivery orders.
 import * as THREE from 'three';
-import { input, touch } from './input.js';
+import { input, touch, opt } from './input.js';
 import { say, coin, gong, sfx } from './audio.js';
 
 const PAGES = [
@@ -23,7 +23,11 @@ const CSS = `#goal{top:176px;right:8px;border:2px solid #b9915c;border-radius:8p
 #map{top:8px;right:8px;width:160px;height:160px;border-radius:50%}
 #stat{left:12px;bottom:44px;padding:8px 12px;border-radius:8px;font-variant-numeric:tabular-nums}
 #stat i{display:block;height:4px;margin-top:4px;background:#e0a84a}
-#menu:not([hidden])~#map,#menu:not([hidden])~#stat,#menu:not([hidden])~#pads{display:none}
+#menu:not([hidden])~#map,#menu:not([hidden])~#stat,#menu:not([hidden])~#pads,#menu:not([hidden])~#stick,#menu:not([hidden])~#shop{display:none!important}
+#menu{overflow:auto}
+#stick{position:fixed;left:20px;top:calc(100% - 240px);width:112px;height:112px;border-radius:50%;border:2px solid #b9915c;background:#0a122666;pointer-events:none;z-index:1}
+#stick b{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:#b9915c}
+#stick span{position:absolute;top:100%;width:100%;text-align:center;font-size:15px}
 #price{position:fixed;left:50%;bottom:148px;translate:-50%;display:flex;gap:8px;z-index:2}
 #price[hidden]{display:none}#price button{width:96px;margin:0}
 .tc{display:none}body.touch .kb,body.touch .gp{display:none}body.touch .tc{display:inline}
@@ -33,15 +37,25 @@ canvas{touch-action:none}
 #pads button:active{background:#8c1f16}#pads svg{display:block;margin:auto;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8}
 #pads [data-a=talk]{background:#8c1f16}#pads [data-a=pause]{position:fixed;left:8px;top:8px}
 body.touch #guide{display:none}
-@media(max-width:700px){#map{width:104px;height:104px}#goal{top:118px;font-size:14px;max-width:46vw}#sub{bottom:236px;font-size:18px}#stat{bottom:auto;top:72px;left:8px;font-size:16px}#price{bottom:200px}#item{display:none}}`;
+@media(max-width:700px){#map{width:104px;height:104px}#goal{top:118px;font-size:14px;max-width:46vw}#sub{bottom:236px;font-size:18px}#stat{bottom:auto;top:72px;left:8px;font-size:16px}#price{bottom:200px}#item{display:none}#pads{grid-template-columns:repeat(3,58px)}}`;
 
-export function createPlus({ scene, body, market, story, cinema, eggs, canvas }) {
+export function createPlus({ scene, body, market, story, cinema, eggs, shop, canvas }) {
   const make = (tag, id) => { const e = document.body.appendChild(document.createElement(tag)); e.id = id; return e; };
   make('style', 'plus').textContent = CSS;
   const map = make('canvas', 'map'), g = map.getContext('2d'), stat = make('div', 'stat');
   map.width = map.height = 320;
 
-  if (matchMedia('(pointer:coarse)').matches) {
+  const phone = matchMedia('(pointer:coarse)').matches;
+  for (const [key, name] of [['look', 'Look sensitivity'], ...(phone ? [['stick', 'Joystick sensitivity']] : [])]) {
+    const row = document.querySelector('.card').appendChild(document.createElement('label'));
+    row.style.cssText = 'display:block;margin-top:10px';
+    row.innerHTML = `${name} <output></output><input type="range" min="0.3" max="2.5" step="0.1" style="width:100%;accent-color:#8c1f16">`;
+    const bar = row.lastChild, set = value => { opt[key] = +value; row.querySelector('output').textContent = (+value).toFixed(1); };
+    try { bar.value = localStorage.getItem(`sens-${key}`) ?? 1; } catch { bar.value = 1; }
+    set(bar.value);
+    bar.oninput = () => { set(bar.value); try { localStorage.setItem(`sens-${key}`, bar.value); } catch {} };
+  }
+  if (phone) {
     touch.on = true; input.device = 'touch'; document.body.classList.add('touch');
     const pads = make('div', 'pads');
     for (const [a, label, d, hold] of BTN) {
@@ -51,14 +65,16 @@ export function createPlus({ scene, body, market, story, cinema, eggs, canvas })
       b.onpointerup = b.onpointercancel = () => { if (hold) touch[a] = false; };
     }
     // left side of the screen is a floating stick, the rest drags the view
-    const fingers = new Map();
-    canvas.addEventListener('pointerdown', e => fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, move: e.clientX < innerWidth * 0.4 }));
+    const fingers = new Map(), ring = make('div', 'stick');
+    ring.innerHTML = '<b></b><span>Lakad</span>';
+    const knob = ring.firstChild, rest = () => { ring.style.left = ring.style.top = ''; knob.style.transform = ''; touch.x = touch.y = 0; };
+    canvas.addEventListener('pointerdown', e => fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, move: e.clientX < innerWidth * 0.45 }) && e.clientX < innerWidth * 0.45 && (ring.style.left = `${e.clientX - 58}px`, ring.style.top = `${e.clientY - 58}px`));
     canvas.addEventListener('pointermove', e => {
       const f = fingers.get(e.pointerId); if (!f) return;
-      if (f.move) { const x = (e.clientX - f.x) / 50, y = (e.clientY - f.y) / 50, n = Math.max(1, Math.hypot(x, y)); touch.x = x / n; touch.y = y / n; }
+      if (f.move) { const r = 50 / opt.stick, x = (e.clientX - f.x) / r, y = (e.clientY - f.y) / r, n = Math.max(1, Math.hypot(x, y)); touch.x = x / n; touch.y = y / n; knob.style.transform = `translate(${touch.x * 34}px,${touch.y * 34}px)`; }
       else { touch.lx += e.clientX - f.x; touch.ly += e.clientY - f.y; f.x = e.clientX; f.y = e.clientY; }
     });
-    for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, e => { if (fingers.get(e.pointerId)?.move) touch.x = touch.y = 0; fingers.delete(e.pointerId); });
+    for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, e => { if (fingers.get(e.pointerId)?.move) rest(); fingers.delete(e.pointerId); });
   }
 
   const paper = new THREE.MeshBasicMaterial({ color: 0xf1ddb0, side: THREE.DoubleSide });
@@ -75,6 +91,7 @@ export function createPlus({ scene, body, market, story, cinema, eggs, canvas })
     g.font = '20px sans-serif'; g.textAlign = 'center';
     for (const [name, px, pz] of MAP) if (dist(px, pz) < 85) { dot(px, pz, '#b9915c', 5); const [sx, sy] = at(px, pz); g.fillStyle = '#f1ddb0'; g.fillText(name, sx, sy - 10); }
     for (const { m } of pages) if (m.visible) dot(m.position.x, m.position.z, '#ffffff', 5);
+    const q = shop.target; if (q) dot(q.x, q.z, '#c77dff', 10);
     const goal = story.goal()[1]; if (goal) dot(goal.x, goal.z, '#e0433a', 10);
     if (order) dot(order[1], order[2], '#6fd36a', 10);
     const c = market.customer?.model.position; if (c) dot(c.x, c.z, '#ffd23f');
@@ -107,7 +124,7 @@ export function createPlus({ scene, body, market, story, cinema, eggs, canvas })
         order = [...ORDERS[Math.random() * ORDERS.length | 0], 120]; wait = 60;
         say('suki_utos', 'Isko, hatiran mo naman ako ng balut!', `Delivery to the ${order[0]}: green dot on the map, then {talk}.`);
       }
-      const html = `₱${market.money} / ${market.goal} · ${eggs.filter(e => e.visible).length} itlog<i style="width:${market.courage * 100}%"></i>`;
+      const html = `₱${market.money} / ${market.goal} · ${eggs.filter(e => e.visible).length} itlog${shop.hint && `<br><small>${shop.hint}</small>`}<i style="width:${market.courage * 100}%"></i>`;
       if (html !== shown) stat.innerHTML = shown = html;
       draw();
     },
