@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 // Aleng Jenny's sari-sari store, what she sells, and the search for her son Boyet.
 import * as THREE from 'three';
 import { icons } from './icons.js';
@@ -60,20 +61,20 @@ export function createShop({ scene, body, world, market, creatures, cinema }) {
   const bike = createBike({ scene, body, world });
 
   const panel = document.body.appendChild(document.createElement('div'));
-  panel.id = 'shop'; panel.style.cssText = 'position:fixed;left:12px;top:42%;transform:translateY(-50%);width:min(340px,80vw);padding:12px 14px;background:#b9915c;color:#2b1a0c;box-shadow:0 10px 0 #0008;z-index:2;display:none';
+  panel.id = 'shop'; panel.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(420px,92vw);max-height:92dvh;overflow:auto;padding:12px 14px;border-radius:8px;background:#b9915c;color:#2b1a0c;box-shadow:0 0 0 100vmax #0009;z-index:4;display:none';
   let open = false, pick = 0, visits = 0, step = -1, boy = null;
   const owned = {};
   const dist = (x, z) => Math.hypot(body.position.x - x, body.position.z - z);
   const draw = () => {
-    panel.innerHTML = icons(`<p style="margin:0 0 6px">Aleng Jenny · ₱${market.money}</p>` + GOODS.map(([id, name, what, price], i) =>
+    panel.innerHTML = icons(`<p style="margin:0 0 8px;line-height:44px">Aleng Jenny · ₱${market.money}</p><button data-x aria-label="Close store" style="position:absolute;top:12px;right:12px;width:44px;height:44px;margin:0;padding:0;font-size:30px;line-height:1">×</button>` + GOODS.map(([id, name, what, price], i) =>
       `<p data-i="${i}" style="margin:2px 0;padding:6px 8px;cursor:pointer;${i === pick ? 'background:#8c1f16;color:#ffe9bd' : ''}">${i + 1}. ${name} ₱${price} <small>${owned[id] ? 'owned' : what}</small></p>`).join('') +
-      '<p data-x style="margin:6px 0 0;cursor:pointer">{back} Close</p>');
+      '<p class="keys" style="margin:6px 0 0">{back} Close</p>');
   };
   panel.onclick = e => {
     const row = e.target.closest('[data-i]');
     if (row) { pick = +row.dataset.i; input.pressed.add('talk'); } else if (e.target.closest('[data-x]')) input.pressed.add('back');
   };
-  const show = on => { open = on; panel.style.display = on ? '' : 'none'; if (on) draw(); };
+  const show = on => { open = on; panel.style.display = on ? '' : 'none'; document.body.classList.toggle('shop', on); if (on) draw(); };
   function greet() {
     if (step < 0) {
       step = 0; cinema.show('Si Boyet', null, 4);
@@ -118,7 +119,7 @@ export function createShop({ scene, body, world, market, creatures, cinema }) {
     update(dt, pressed, input, blocked) {
       const near = dist(8, 38) < 4;
       if (dist(9.45, 38) < 7) jenny.rotation.y = Math.atan2(body.position.x - 9.45, body.position.z - 38);
-      if (!open && near && !bike.riding && !market.customer && pressed.has('talk')) { show(true); greet(); }
+      if (!open && near && !bike.riding && !market.customer && can(pressed, 'talk', 'Shop')) { show(true); greet(); }
       else if (open) {
         const digit = GOODS.findIndex((g, i) => pressed.has(`item${i + 1}`));
         const turn = pressed.has('down') || pressed.has('next') ? 1 : pressed.has('up') || pressed.has('prev') ? GOODS.length - 1 : 0;
@@ -127,7 +128,7 @@ export function createShop({ scene, body, world, market, creatures, cinema }) {
         if (pressed.has('back') || !near) { show(false); say('jenny_paalam', 'Balik ka, ha? Huwag kang magpapagabi.', 'Come back. Do not stay out too late.'); }
         input.moveX = input.moveY = 0;
       }
-      if (pressed.has('bike') && owned.bike) bike.toggle();
+      if (owned.bike && can(pressed, 'bike', bike.riding ? 'Get off' : 'Bike')) bike.toggle();
       if (blocked && bike.riding) bike.toggle();
       quest(dt, pressed);
     },

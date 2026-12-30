@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 import { createCharacter, disposeCharacter } from './characters.js';
 import { say, hush, coin, gong, heartbeat } from './audio.js';
 import * as THREE from 'three';
@@ -116,7 +117,7 @@ export function createMarket({ scene, body, world, eggs }) {
     get money() { return money; }, get courage() { return courage; }, get customer() { return c; },
     update(dt, pressed) {
       if (c?.state !== 'chase') courage = Math.min(1, courage + dt * 0.02);
-      if (pressed.has('call') && !c && !due) {
+      if (!c && !due && can(pressed, 'call', 'Call')) {
         if (!stocked()) say('isko_wala', 'Wala na akong balut.', 'No eggs left. Get more at home.');
         else {
           say('isko_call', 'Baluuut! Penoy!', 'Balut! Penoy!', { rate: 0.6 });
@@ -125,7 +126,7 @@ export function createMarket({ scene, body, world, eggs }) {
         }
       }
       if (due && (due -= dt) <= 0) { due = 0; spawn(next); }
-      if (pressed.has('talk') && c?.state !== 'wait' && near(HOME) < 5) {
+      if (c?.state !== 'wait' && near(HOME) < 5 && can(pressed, 'talk', 'Refill')) {
         eggs.forEach(e => { e.visible = true; e.material = warm; });
         say('nanay_balut', 'Heto ang bagong balut, anak.', 'Here are fresh balut, child.', { pitch: 1.1, rate: 0.85 });
       }
@@ -139,6 +140,7 @@ export function createMarket({ scene, body, world, eggs }) {
         if (d < 2.2) { c.state = 'wait'; say(...(KINDS[c.kind]?.slice(1) ?? GREET[Math.random() * GREET.length | 0]), { pitch: c.pitch }); }
         else if (c.t > 22 || d > 35) remove();
       } else if (c.state === 'wait') {
+        need.set('talk', 'Sell'); need.set('back', 'Refuse');
         c.model.rotation.y = Math.atan2(body.position.x - c.model.position.x, body.position.z - c.model.position.z);
         const n = ['item1', 'item2', 'item3'].findIndex(key => pressed.has(key));
         if (pressed.has('prev')) pick = (pick + 2) % 3;

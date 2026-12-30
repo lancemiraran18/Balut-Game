@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { input, poll, opt } from './input.js';
+import { input, poll, opt, need } from './input.js';
 import { icons, mountGuide } from './icons.js';
 import { buildWorld } from './world.js';
 import { startAudio, pauseAudio, footstep, listen, say, hoof, loadVoice } from './audio.js';
@@ -152,6 +152,7 @@ renderer.setAnimationLoop(() => {
     cinema.update(dt);
     if (body.position.distanceTo(mum.position) < 6) mum.rotation.y = Math.atan2(body.position.x - mum.position.x, body.position.z - mum.position.z);
     const who = market.customer?.model ?? aswang.near, close = who && body.position.distanceTo(who.position) < 6;
+    if (close) need.set('inspect', 'Look');
     if (input.inspect && close) { // zoom in and turn to the face
       const dx = who.position.x - body.position.x, dz = who.position.z - body.position.z, k = Math.min(1, dt * 10);
       const turn = Math.atan2(-dx, -dz) - body.rotation.y;

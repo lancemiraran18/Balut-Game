@@ -23,7 +23,7 @@ const BTN = {
   hide: [key('H'), 'H key', svg('<circle cx="12" cy="12" r="10"/><path d="M7 7.5h7v6H7zM10 10.5h7v6h-7z"/>'), 'View button'],
   pause: [key('Esc'), 'Escape key', svg('<circle cx="12" cy="12" r="10"/><path d="M7 8.5h10M7 12h10M7 15.5h10"/>'), 'Menu button'],
 };
-const TC = { talk: 'Benta', call: 'Tawag', back: 'Tanggi', use: 'Gamit', tabi: 'Tabi po', inspect: 'Silip', run: 'Takbo', shirt: 'Baligtad', bike: 'Bike', item: 'Palit' };
+const TC = { talk: 'Tap', call: 'Call', back: 'Refuse', use: 'Use', tabi: 'Excuse me', inspect: 'Look', run: 'Run', shirt: 'Flip shirt', bike: 'Bike', item: 'Switch' };
 const icon = a => { const [k, kn, g, gn] = BTN[a]; return `<span class="kb" role="img" aria-label="${kn}">${k}</span><span class="gp" role="img" aria-label="${gn}">${g}</span><b class="tc">${TC[a] ?? ''}</b>`; };
 export const icons = text => text.replace(/\{(\w+)\}/g, (m, a) => BTN[a] ? icon(a) : m);
 

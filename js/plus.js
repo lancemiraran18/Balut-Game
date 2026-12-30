@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 // Minimap, status bar, touch controls, intro, Nanay's diary pages and delivery orders.
 import * as THREE from 'three';
 import { input, touch, opt } from './input.js';
@@ -14,10 +15,10 @@ const ORDERS = [['tindahan', 10, 38], ['barangay hall', 12, -74], ['kapilya', 0,
 const MAP = [['Bahay', -10, 40], ['Tindahan', 10, 38], ['Kapilya', 0, -124], ['Brgy', 18, -74], ['Libingan', 110, -165], ['Balete', -150, -170], ['Akasya', -60, -130], ['Talon', -190, 150], ['Tulay', 0, 150]];
 const ROADS = [[0, -196, 0, -28], [-150, 0, 0, 0], [0, 0, 150, 0], [-150, -95, 110, -95], [-150, -165, -150, -95], [110, -147, 110, -95], [-172, 136, 0, 136]];
 // action, label, icon path, held
-const BTN = [['talk', 'Benta', 'M12 3c4 0 7 7 7 11a7 7 0 0 1-14 0c0-4 3-11 7-11z'], ['call', 'Tawag', 'M3 10v4h4l9 5V5L7 10zM19 9q3 3 0 6'], ['back', 'Tanggi', 'M6 6l12 12M18 6L6 18'],
-  ['use', 'Gamit', 'M4 20l7-7M14 4v3M20 10h-3M19 5l-3 3M11 8h.1M16 13h.1'], ['next', 'Palit', 'M4 8h13l-3-3M20 16H7l3 3'], ['tabi', 'Tabi po', 'M12 4v16M12 6l-6 9v5M12 6l6 9v5'],
-  ['run', 'Takbo', 'M5 6l6 6-6 6M13 6l6 6-6 6', 1], ['inspect', 'Silip', 'M2 12q10-12 20 0-10 12-20 0zM10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0', 1], ['shirt', 'Baligtad', 'M8 4l-5 4 2 3 2-1v10h10V10l2 1 2-3-5-4q-4 3-8 0z', 1],
-  ['bike', 'Bike', 'M2 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0M14 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0M6 16l4-8h5l3 8M10 8l5 8H6'], ['pause', 'Tigil', 'M8 5v14M16 5v14']];
+const BTN = [['talk', 'Talk', 'M12 3c4 0 7 7 7 11a7 7 0 0 1-14 0c0-4 3-11 7-11z'], ['call', 'Call', 'M3 10v4h4l9 5V5L7 10zM19 9q3 3 0 6'], ['back', 'Refuse', 'M6 6l12 12M18 6L6 18'],
+  ['use', 'Use', 'M4 20l7-7M14 4v3M20 10h-3M19 5l-3 3M11 8h.1M16 13h.1'], ['next', 'Switch', 'M4 8h13l-3-3M20 16H7l3 3'], ['tabi', 'Excuse me', 'M12 4v16M12 6l-6 9v5M12 6l6 9v5'],
+  ['run', 'Run', 'M5 6l6 6-6 6M13 6l6 6-6 6', 1], ['inspect', 'Look', 'M2 12q10-12 20 0-10 12-20 0zM10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0', 1], ['shirt', 'Flip shirt', 'M8 4l-5 4 2 3 2-1v10h10V10l2 1 2-3-5-4q-4 3-8 0z', 1],
+  ['bike', 'Bike', 'M2 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0M14 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0M6 16l4-8h5l3 8M10 8l5 8H6'], ['pause', 'Pause', 'M8 5v14M16 5v14']];
 const CSS = `#goal{top:176px;right:8px;border:2px solid #b9915c;border-radius:8px}
 #map,#stat{position:fixed;pointer-events:none;background:#0a1226d9;border:2px solid #b9915c}
 #map{top:8px;right:8px;width:160px;height:160px;border-radius:50%}
@@ -32,12 +33,26 @@ const CSS = `#goal{top:176px;right:8px;border:2px solid #b9915c;border-radius:8p
 #price[hidden]{display:none}#price button{width:96px;margin:0}
 .tc{display:none}body.touch .kb,body.touch .gp{display:none}body.touch .tc{display:inline}
 canvas{touch-action:none}
-#pads{position:fixed;right:8px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,60px);gap:8px;direction:rtl;z-index:1;touch-action:none;user-select:none}
-#pads button{width:60px;height:56px;margin:0;padding:2px;font-size:13px;line-height:1;border-radius:12px;background:#0a1226cc;color:#f1ddb0;border:2px solid #b9915c}
-#pads button:active{background:#8c1f16}#pads svg{display:block;margin:auto;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8}
-#pads [data-a=talk]{background:#8c1f16}#pads [data-a=pause]{position:fixed;left:8px;top:8px}
-body.touch #guide{display:none}
-@media(max-width:700px){#map{width:104px;height:104px}#goal{top:118px;font-size:14px;max-width:46vw}#sub{bottom:236px;font-size:18px}#stat{bottom:auto;top:72px;left:8px;font-size:16px}#price{bottom:200px}#item{display:none}#pads{grid-template-columns:repeat(3,58px)}}`;
+#pads{position:fixed;inset:0;pointer-events:none;z-index:1;user-select:none}
+#pads button{position:absolute;pointer-events:auto;touch-action:none;width:64px;height:64px;margin:0;padding:2px;font-size:14px;line-height:1.1;border-radius:50%;background:#0a1226cc;color:#f1ddb0;border:2px solid #b9915c;outline:none;right:calc(var(--x) + env(safe-area-inset-right));bottom:calc(var(--y) + env(safe-area-inset-bottom))}
+#pads button[hidden]{display:none}#pads button:active{background:#8c1f16}
+#pads svg{display:block;margin:auto;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
+#pads [data-a=talk]{--x:16px;--y:16px;width:84px;height:84px;font-size:17px;background:#8c1f16}
+#pads [data-a=call]{--x:112px;--y:16px}#pads [data-a=back]{--x:26px;--y:112px}#pads [data-a=run]{--x:184px;--y:16px}
+#pads [data-a=use]{--x:104px;--y:92px}#pads [data-a=inspect]{--x:26px;--y:184px}#pads [data-a=next]{--x:180px;--y:92px}
+#pads [data-a=tabi]{--x:104px;--y:168px}#pads [data-a=shirt]{--x:180px;--y:168px}#pads [data-a=bike]{--x:256px;--y:16px}
+#pads [data-a=pause]{left:calc(8px + env(safe-area-inset-left));top:8px;right:auto;bottom:auto;width:48px;height:48px;font-size:0;border-radius:8px}
+body.shop #pads,body.shop #stick{display:none}body.touch #guide,body.touch #shop .keys{display:none}
+body.touch{-webkit-user-select:none;-webkit-touch-callout:none}body.touch #menu{padding-left:0}#menu{place-content:safe center}
+body.touch #stat{top:8px;bottom:auto;left:calc(64px + env(safe-area-inset-left));font-size:16px;max-width:200px}
+body.touch #goal{top:8px;left:50%;right:auto;translate:-50%;width:max-content;max-width:min(320px,34vw)!important;font-size:15px!important;line-height:1.2;text-align:center!important}
+body.touch #map{width:112px;height:112px;right:calc(8px + env(safe-area-inset-right))}
+body.touch #stick{top:calc(100% - 150px);left:calc(24px + env(safe-area-inset-left))}
+body.touch #item{display:none}body.touch.armed #item{display:block;left:auto;right:136px;top:100px;bottom:auto;font-size:15px}
+body.touch #sub{left:150px;right:270px;bottom:10px;font-size:18px}body.touch #sub i{font-size:15px}
+body.touch #price{left:calc(50% - 60px);bottom:96px}
+@media(orientation:portrait){body.touch #goal{top:128px;max-width:80vw!important}body.touch #sub{left:8px;right:8px;bottom:260px}body.touch #price{left:50%;bottom:330px}body.touch #item{top:auto;bottom:260px}}
+@media(max-height:500px){header{padding:6px}h1{font-size:30px}.card{margin-top:8px}.card button{margin-top:6px;padding:4px;font-size:18px}}`;
 
 export function createPlus({ scene, body, market, story, cinema, eggs, shop, canvas }) {
   const make = (tag, id) => { const e = document.body.appendChild(document.createElement(tag)); e.id = id; return e; };
@@ -45,6 +60,7 @@ export function createPlus({ scene, body, market, story, cinema, eggs, shop, can
   const map = make('canvas', 'map'), g = map.getContext('2d'), stat = make('div', 'stat');
   map.width = map.height = 320;
 
+  const pad = {};
   const phone = matchMedia('(pointer:coarse)').matches;
   for (const [key, name] of [['look', 'Look sensitivity'], ...(phone ? [['stick', 'Joystick sensitivity']] : [])]) {
     const row = document.querySelector('.card').appendChild(document.createElement('label'));
@@ -59,14 +75,15 @@ export function createPlus({ scene, body, market, story, cinema, eggs, shop, can
     touch.on = true; input.device = 'touch'; document.body.classList.add('touch');
     const pads = make('div', 'pads');
     for (const [a, label, d, hold] of BTN) {
-      const b = pads.appendChild(document.createElement('button')); b.dataset.a = a;
+      const b = pads.appendChild(document.createElement('button')); b.dataset.a = a; pad[a] = [b, hold]; b.hidden = a !== 'pause';
       b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>${label}`;
-      b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); hold ? touch[a] = true : input.pressed.add(a); };
+      b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); navigator.vibrate?.(12); hold ? touch[a] = true : input.pressed.add(a); };
       b.onpointerup = b.onpointercancel = () => { if (hold) touch[a] = false; };
     }
+    document.getElementById('go').addEventListener('click', () => document.documentElement.requestFullscreen?.().catch(() => {}));
     // left side of the screen is a floating stick, the rest drags the view
     const fingers = new Map(), ring = make('div', 'stick');
-    ring.innerHTML = '<b></b><span>Lakad</span>';
+    ring.innerHTML = '<b></b><span>Move</span>';
     const knob = ring.firstChild, rest = () => { ring.style.left = ring.style.top = ''; knob.style.transform = ''; touch.x = touch.y = 0; };
     canvas.addEventListener('pointerdown', e => fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, move: e.clientX < innerWidth * 0.45 }) && e.clientX < innerWidth * 0.45 && (ring.style.left = `${e.clientX - 58}px`, ring.style.top = `${e.clientY - 58}px`));
     canvas.addEventListener('pointermove', e => {
@@ -89,7 +106,7 @@ export function createPlus({ scene, body, market, story, cinema, eggs, shop, can
     g.clearRect(0, 0, 320, 320); g.strokeStyle = '#6a5844'; g.lineWidth = 9;
     for (const [a, b, c, d] of ROADS) { g.beginPath(); g.moveTo(160 + (a - x) * k, 160 + (b - z) * k); g.lineTo(160 + (c - x) * k, 160 + (d - z) * k); g.stroke(); }
     g.font = '20px sans-serif'; g.textAlign = 'center';
-    for (const [name, px, pz] of MAP) if (dist(px, pz) < 85) { dot(px, pz, '#b9915c', 5); const [sx, sy] = at(px, pz); g.fillStyle = '#f1ddb0'; g.fillText(name, sx, sy - 10); }
+    for (const [name, px, pz] of MAP) if (dist(px, pz) < 85) { dot(px, pz, '#b9915c', 5); const [sx, sy] = at(px, pz); g.fillStyle = '#f1ddb0'; g.fillText(name, sx, name === 'Bahay' ? sy + 24 : sy - 10); }
     for (const { m } of pages) if (m.visible) dot(m.position.x, m.position.z, '#ffffff', 5);
     const q = shop.target; if (q) dot(q.x, q.z, '#c77dff', 10);
     const goal = story.goal()[1]; if (goal) dot(goal.x, goal.z, '#e0433a', 10);
@@ -116,7 +133,7 @@ export function createPlus({ scene, body, market, story, cinema, eggs, shop, can
       }
       if (order) {
         order[3] -= dt;
-        if (dist(order[1], order[2]) < 5 && !market.customer && pressed.has('talk') && market.take()) {
+        if (dist(order[1], order[2]) < 5 && !market.customer && can(pressed, 'talk', 'Deliver') && market.take()) {
           market.pay(40); coin(); order = null;
           say('suki_salamat', 'Ang bilis mo! Heto ang bayad, may tip pa.', 'So fast! Here is payment with a tip. (+₱40)');
         } else if (order[3] < 0) order = null;
@@ -127,6 +144,14 @@ export function createPlus({ scene, body, market, story, cinema, eggs, shop, can
       const html = `₱${market.money} / ${market.goal} · ${eggs.filter(e => e.visible).length} itlog${shop.hint && `<br><small>${shop.hint}</small>`}<i style="width:${market.courage * 100}%"></i>`;
       if (html !== shown) stat.innerHTML = shown = html;
       draw();
+      if (touch.x || touch.y || touch.run) need.set('run', 'Run');
+      for (const [a, [b, hold]] of Object.entries(pad)) {
+        if (a === 'pause') continue;
+        b.hidden = !need.has(a);
+        if (b.hidden) { if (hold) touch[a] = false; } else if (b.lastChild.data !== need.get(a)) b.lastChild.data = need.get(a);
+      }
+      document.body.classList.toggle('armed', need.has('use') || need.has('next'));
+      need.clear();
     },
   };
 }

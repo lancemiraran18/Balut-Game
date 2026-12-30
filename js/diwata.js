@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 import * as THREE from 'three';
 import { face } from './faces.js';
 import { add, mat } from './creatures.js';
@@ -35,7 +36,7 @@ export function createDiwata({ scene, body, market, bag }) {
       model.rotation.y = Math.atan2(dx, dz);
       if (d > 16 || market.customer) return;
       if (!met) { met = true; hush(8); line('diwata_bati', 'Magandang gabi, binata.', 'Good evening, young man.'); }
-      if (!pressed.has('talk')) return;
+      if (!can(pressed, 'talk', 'Offer')) return;
       if (market.soldCold) return line('diwata_malamig', 'Nagbenta ka ng malamig na itlog. Wala kang basbas sa akin.', 'You sold a cold egg as warm. You get no blessing from me.');
       bag.diwataBlessing = true; market.bless();
       line('diwata_basbas', 'Tapat ka sa iyong tinda. Tanggapin mo ang basbas ko.', 'You sell honestly. Receive my blessing.');

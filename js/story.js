@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 import * as THREE from 'three';
 import { say, gong, stinger, screech, crack, swish, howl } from './audio.js';
 import { sfx } from './audio.js';
@@ -155,7 +156,7 @@ export function createStory({ scene, body, camera, market, cinema, hands, world,
         t += dt;
         if (titled !== night && t > (night === 1 ? 13 : 0.2)) { titled = night; if (night > 1) say(...[['narr_dalawa', 'Ikalawang gabi. May bulung-bulungan na sa buong Malihim.', 'Night two. All Malihim is whispering.'], ['narr_tatlo', 'Ikatlong gabi. Bilog ang buwan, at walang tumatahol na aso.', 'Night three. A full moon, and no dog barks.']][night - 2]); cinema.show(NIGHT[night - 1], null, 3.5); }
         if (night === 1 && t > 19 && once('eat')) { step = 1; hands.hold(true); cinema.show('', null, 40); tutor(); }
-        if (step && pressed.has('talk')) {
+        if (step && can(pressed, 'talk', ['Crack', 'Sip', 'Salt', 'Eat'][step - 1])) {
           step === 1 ? crack() : sfx(['sip', 'salt', 'munch'][step - 2]); hands.eat(step);
           if (++step <= 4) tutor();
           else { step = 0; then(2); then(0, () => { hands.eat(0); hands.hold(false); cinema.show('', null, 0.1); }); market.bless(); say('nanay_sige', 'Sige, anak. Magbenta ka na.', 'Good. Now go and sell. ({call} call out)', NANAY); }
@@ -174,7 +175,7 @@ export function createStory({ scene, body, camera, market, cinema, hands, world,
         if (!story.silent && t > HOUR) { story.silent = true; out = 1; black.style.display = ''; legs.visible = night === 3; }
         if (legs.visible) {
           if (dist(LEGS) < 7 && once('legs')) { stinger(); say('isko_mgapaa', 'Mga paa...', 'Legs, standing alone. (Hold salt, then {use}.)'); }
-          if (dist(LEGS) < 3 && pressed.has('use')) return salt();
+          if (dist(LEGS) < 3 && can(pressed, 'use', 'Salt')) return salt();
         }
         if (t < HOUR * 4) return;
         if ((bells -= dt) <= 0) { bells = 6; gong(); if (t < HOUR * 4 + 6) say('isko_kampana', 'Kampana na. Kailangan ko nang umuwi.', 'The dawn bells. I have to get home.'); }
@@ -193,15 +194,16 @@ export function createStory({ scene, body, camera, market, cinema, hands, world,
         if (wet && camera.rotation.x < -0.7) flashback();
       } else if (phase === 'fly') {
         if ((sun -= dt) <= 0) { fly(); say('isko_umaga', 'Inabot ako ng umaga.', 'The sun caught you. Try again.'); }
-        if (!pressed.has('talk') || alt > 6) return;
+        if (alt > 6 || !can(pressed, 'talk', water ? 'Join' : 'Scoop')) return;
         if (!water && dist(FALLS) < 15) { water = true; swish(); say('isko_tubig', 'Nakuha ko na ang tubig.', 'You have the spring water. Back to your legs.'); }
         else if (water && dist(LEGS) < 4) whole();
       } else if (phase === 'choose') {
+        need.set('next', 'Next');
         const turn = pressed.has('down') || pressed.has('next') ? 1 : pressed.has('up') || pressed.has('prev') ? 2 : 0;
         const digit = ['item1', 'item2', 'item3'].findIndex(k => pressed.has(k));
         if (turn || digit >= 0) { pick = digit >= 0 ? digit : (pick + turn) % 3; draw(); }
-        if (pressed.has('talk') && (pick !== 2 || blessed())) finish();
-      } else if (over && pressed.has('talk')) location.reload();
+        if (can(pressed, 'talk', 'Choose') && (pick !== 2 || blessed())) finish();
+      } else if (over && can(pressed, 'talk', 'Again')) location.reload();
     },
   };
   return story;

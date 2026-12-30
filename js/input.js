@@ -1,4 +1,6 @@
 export const input = { device: 'kb', moveX: 0, moveY: 0, lookX: 0, lookY: 0, run: false, inspect: false, pressed: new Set() };
+export const need = new Map();
+export const can = (pressed, a, label) => (need.has(a) || need.set(a, label), pressed.has(a));
 export const opt = { look: 1, stick: 1 };
 export const touch = { on: false, x: 0, y: 0, lx: 0, ly: 0 };
 const DEAD = 0.15, keys = {};

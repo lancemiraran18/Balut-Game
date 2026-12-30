@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 import * as THREE from 'three';
 import { face } from './faces.js';
 import { add, mat } from './creatures.js';
@@ -37,7 +38,7 @@ export function createDuwende({ scene, body, market }) {
         m.nuno.visible = d < 30;
         if (d > 12) { m.warned = false; continue; }
         m.nuno.rotation.y = Math.atan2(dx, dz);
-        if (pressed.has('tabi') && d < 8) { m.excused = 60; market.duwendeBlessed = true; }
+        if (d < 8 && can(pressed, 'tabi', 'Excuse me')) { m.excused = 60; market.duwendeBlessed = true; }
         if (d < 7 && !m.warned && m.excused <= 0) {
           m.warned = true;
           say('nuno_babala', 'Hoy... may nakatira rito.', 'Someone lives here. (An old man sits on the anthill.)', { pitch: 0.6, rate: 0.7 });

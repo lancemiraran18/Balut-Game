@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 import * as THREE from 'three';
 import { face } from './faces.js';
 import { BUILD, add, mat, createCreature } from './creatures.js';
@@ -54,11 +55,12 @@ export function createTikbalang({ scene, body, bag, creatures }) {
         if (shirtOut) say('isko_baligtad', 'Binaligtad ko ang damit ko.', 'You turn your shirt inside out.');
         else say('isko_ayos', 'Inayos ko ang damit ko.', 'You turn your shirt right side out.');
       }
-      if (pressed.has('use') && creatures.held === 2) {
+      if (creatures.held === 2 && can(pressed, 'use', riding ? 'Dismount' : 'Ride')) {
         riding = !riding; neigh();
         if (riding) vanish(); else model.visible = false;
       }
       p.y = riding ? 1.1 : 0;
+      if (state === 'loop' || shirtOut) need.set('shirt', 'Flip shirt');
       if (riding) { // the mane stays in view below the camera
         model.visible = true; model.position.set(p.x, -0.4, p.z); model.rotation.y = body.rotation.y + Math.PI;
         return;
@@ -80,7 +82,7 @@ export function createTikbalang({ scene, body, bag, creatures }) {
           say('isko_tikbalang', 'Tikbalang! Ang gintong buhok niya...', 'A tikbalang! Look at the golden hairs in its mane... (Get close and pluck them.)');
         }
       } else if (state === 'shy') {
-        if (pressed.has('talk') && Math.hypot(p.x - model.position.x, p.z - model.position.z) < 2.4) {
+        if (Math.hypot(p.x - model.position.x, p.z - model.position.z) < 2.4 && can(pressed, 'talk', 'Pluck')) {
           model.userData.hairs[bag.hairs].visible = false; bag.hairs++; neigh();
           if (bag.hairs >= 3) {
             vanish();

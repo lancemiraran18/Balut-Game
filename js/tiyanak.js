@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 import * as THREE from 'three';
 import { add, mat } from './creatures.js';
 import { say, hush, cry, screech } from './audio.js';
@@ -61,7 +62,7 @@ export function createTiyanak({ scene, body, camera, market }) {
       if ((beat -= dt) <= 0) { beat = rand(2.5, 4); cry(dx, dz); }
       if (d > 2.8 || market.customer) return;
       if (!asked) { asked = true; say('isko_kawawa', 'Kawawa naman...', 'Poor thing. ({talk} carry it)'); }
-      if (pressed.has('talk')) { bite = 0; from.copy(model.position); model.userData.turn(true); screech(); }
+      if (can(pressed, 'talk', 'Carry')) { bite = 0; from.copy(model.position); model.userData.turn(true); screech(); }
     },
   };
 }

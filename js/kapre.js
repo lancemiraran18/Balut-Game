@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 import * as THREE from 'three';
 import { face } from './faces.js';
 import { BUILD, add, mat, createCreature } from './creatures.js';
@@ -52,11 +53,11 @@ export function createKapre({ scene, body, market }) {
       if (d > 60) smelled = false;
       else if (d < 30 && !smelled) { smelled = true; say('isko_tabako', 'Amoy tabako...', 'You smell cigar smoke. An ember glows up in the acacia.'); }
       if (d > 12 || market.customer) return;
-      if (pressed.has('tabi')) {
+      if (can(pressed, 'tabi', 'Excuse me')) {
         polite = 30;
         setTimeout(() => say('kapre_magalang', 'Magalang na bata. Ano ang tinda mo?', 'A polite child. What are you selling?', low), 1800);
       }
-      if (!pressed.has('talk')) return;
+      if (!can(pressed, 'talk', 'Offer')) return;
       if (full > 0) say('kapre_busog', 'Busog pa ako, iho.', 'I am still full, child.', low);
       else if (polite <= 0) {
         market.hurt(0.25); smoky = 5; scene.fog.density = 0.2;

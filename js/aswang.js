@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 import * as THREE from 'three';
 import { createCharacter } from './characters.js';
 import { say, hush, screech } from './audio.js';
@@ -28,7 +29,7 @@ export function createAswang({ scene, body, camera, market, world }) {
       const home = dist(rosa);
       rosa.visible = home < 40;
       if (home > 12) greeted = false; else look(rosa);
-      if (home < 3.5 && !market.customer && (!greeted || pressed.has('talk'))) {
+      if (home < 3.5 && !market.customer && (can(pressed, 'talk', 'Talk') || !greeted)) {
         greeted = true;
         say('rosa_mata', 'Gabi na, Isko. Dito lang ako sa pinto buong gabi. Kapag nakita mo ako sa iba, tingnan mo ang mata.', 'It is late, Isko. I will be at my door all night. If you see me anywhere else, look at my eyes.', voice);
       }
@@ -53,7 +54,7 @@ export function createAswang({ scene, body, camera, market, world }) {
       if (d > 2.2) step(1.5 * dt);
       if (d > 2.5 || market.customer) return;
       if (!asked) { asked = true; say('rosa_halika', 'Isko! Ikaw pala. Halika, may ibibigay ako sa nanay mo.', 'Isko! It is you. Come, I have something for your mother. ({talk} go to her, {back} refuse)', voice); }
-      if (pressed.has('talk')) { state = 'bite'; t = 0; from.copy(copy.position); screech(); }
+      if (can(pressed, 'talk', 'Talk')) { state = 'bite'; t = 0; from.copy(copy.position); screech(); }
       else if (pressed.has('back')) { state = 'leave'; t = 0; say('aswang_susunod', 'Sige... sa susunod.', 'Fine... next time.', { pitch: 0.5, rate: 0.75 }); }
     },
   };

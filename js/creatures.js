@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 import * as THREE from 'three';
 import { face } from './faces.js';
 import { say, hush, tiktik, screech, swish } from './audio.js';
@@ -138,9 +139,10 @@ export function createCreatures({ scene, body, camera, market, bag }) {
       if (pressed.has('item3') && bag.hairs >= 3) held = 2;
       if (['prev', 'next', 'up', 'down'].some(k => pressed.has(k))) held = (held + 1) % (bag.hairs >= 3 ? 3 : 2);
       hands.forEach((h, i) => h.visible = i === held);
-      if (pressed.has('talk') && near(HOME) < 5) salt = 5;
-      if (pressed.has('use') && held === 0 && salt > 0 && !cloud) throwSalt();
+      if (near(HOME) < 5 && can(pressed, 'talk', 'Refill')) salt = 5;
+      if (held === 0 && salt > 0 && !cloud && (m ? can(pressed, 'use', 'Throw') : pressed.has('use'))) throwSalt();
       if (cloud) moveCloud(dt);
+      if (m || bag.hairs >= 3) need.set('next', 'Switch');
       // the AM radio at the sari-sari store teaches the rule
       const radio = near({ x: 7, z: 38 }); if (radio > 14) heard = false;
       if (!market.customer && radio < 9 && !heard) {

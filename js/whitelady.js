@@ -1,3 +1,4 @@
+import { can, need } from './input.js';
 import * as THREE from 'three';
 import { face } from './faces.js';
 import { add, mat } from './creatures.js';
@@ -52,8 +53,8 @@ export function createWhiteLady({ scene, body, camera, market }) {
         model.rotation.set(0, Math.atan2(x - X, z - Z), 0);
         if (d > 5 || z > 141 || market.customer) return;
           if (!asked) { asked = true; line('puti_pakiusap', 'Pwede mo ba akong ihatid sa kabila ng tulay?', 'Will you walk me across the bridge? ({talk} yes, {back} no)'); }
-        if (pressed.has('back')) { line('puti_sige', 'Sige... maghihintay ako.', 'Very well... I will wait.'); rest(); }
-        else if (pressed.has('talk')) { state = 'follow'; armed = called = false; beat = 1; line('puti_mauna', 'Salamat. Mauna ka.', 'Thank you. You go first.'); }
+        if (can(pressed, 'back', 'No')) { line('puti_sige', 'Sige... maghihintay ako.', 'Very well... I will wait.'); rest(); }
+        else if (can(pressed, 'talk', 'Yes')) { state = 'follow'; armed = called = false; beat = 1; line('puti_mauna', 'Salamat. Mauna ka.', 'Thank you. You go first.'); }
         return;
       }
       // following, just behind your back
