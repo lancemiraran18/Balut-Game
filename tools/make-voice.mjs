@@ -10,7 +10,7 @@ import assert from 'node:assert';
 // speaker (the id up to the first _) -> Gemini voice
 const CAST = {
   nanay: 'Sulafat', isko: 'Puck', cust: 'Achird', tanod: 'Orus', engkanto: 'Algieba', multo: 'Enceladus', aswang: 'Algenib', rosa: 'Gacrux',
-  radio: 'Fenrir', jenny: 'Aoede', boyet: 'Leda',  narr: 'Charon', suki: 'Leda', lola: 'Gacrux', tsuper: 'Orus', bata: 'Puck', mang: 'Iapetus', ale: 'Sulafat', lasing: 'Umbriel', diwata: 'Vindemiatrix', nuno: 'Rasalgethi', duwende: 'Zephyr', kapre: 'Charon', tikbalang: 'Alnilam', puti: 'Achernar', folk: 'Leda', wakas: 'Charon',
+  radio: 'Fenrir', jenny: 'Aoede', boyet: 'Leda',  narr: 'Charon', suki: 'Leda', lola: 'Gacrux', tsuper: 'Orus', bata: 'Puck', mang: 'Iapetus', ale: 'Sulafat', lasing: 'Umbriel', diwata: 'Vindemiatrix', nuno: 'Rasalgethi', duwende: 'Zephyr', kapre: 'Charon', tikbalang: 'Alnilam', puti: 'Achernar', folk: 'Leda', wakas: 'Charon', balatkayo: 'Algieba',
 };
 const RADIO = 'old Filipino AM radio horror drama announcer, theatrical and urgent, suspense building to a warning';
 // id: [how to act it, what to say]. Most heard first, so a quota stop still leaves the common lines done.
@@ -155,6 +155,41 @@ const LINES = {
   wakas_1: ['slow solemn storyteller', 'Malaya ka na.'],
   wakas_2: ['slow solemn storyteller', 'Tapos na ang sumpa. Magpahinga ka na, Nanay.'],
   wakas: ['slow solemn storyteller', 'Wakas.'],
+  isko_bunggo_aray: ['startled, sudden and a bit funny', 'Aray! Pader pala.'],
+  isko_bunggo_itlog: ['startled, sudden and a bit funny', 'Dahan-dahan, baka mabasag ang itlog!'],
+  isko_bunggo_dilim: ['startled, sudden and a bit funny', 'Ang dilim kasi.'],
+  isko_bunggo_noo: ['startled, sudden and a bit funny', 'Bukol na naman ito.'],
+  isko_bunggo_pasensya: ['embarrassed quick apology', 'Ay, pasensya na po!'],
+  isko_bunggo_tabi: ['embarrassed quick apology', 'Makikiraan po.'],
+  isko_bunggo_nabangga: ['embarrassed quick apology', 'Hindi ko po sinasadya.'],
+  isko_tubig_lamig: ['surprised and shivering', 'Ang lamig ng tubig!'],
+  isko_tubig_putik: ['surprised and shivering', 'Lubog ang tsinelas ko sa putik.'],
+  isko_sagot_oo: ['polite young balut vendor', 'Ganoon po ba?'],
+  isko_sagot_ingat: ['polite young balut vendor', 'Ingat po kayo sa daan.'],
+  isko_sagot_mainit: ['polite young balut vendor', 'Bili na po habang mainit.'],
+  lola_chat_0: ['sweet frail grandmother', 'Noong bata ako, piso lang ang balut.'],
+  lola_chat_1: ['sweet frail grandmother', 'Huwag kang dadaan sa balete, apo.'],
+  tsuper_chat_0: ['loud friendly jeepney driver', 'Matumal ang pasada ngayon.'],
+  tsuper_chat_1: ['loud friendly jeepney driver', 'May sumakay sa akin, walang paa.'],
+  bata_chat_0: ['small shy child', 'Kuya, totoo po ba ang duwende?'],
+  bata_chat_1: ['small shy child', 'Gising pa po si Nanay, huwag kang maingay.'],
+  mang_chat_0: ['tired farmer', 'May kumakaluskos sa palayan gabi-gabi.'],
+  mang_chat_1: ['tired farmer', 'Sana umulan na.'],
+  ale_chat_0: ['warm market woman', 'Tumaas na naman ang bigas.'],
+  ale_chat_1: ['warm market woman', 'Kumusta ang nanay mo, iho?'],
+  lasing_chat_0: ['slurred and drunk, friendly', 'Pare, dalawa ang buwan, o ako lang?'],
+  lasing_chat_1: ['slurred and drunk, friendly', 'Hindi ako lasing, umiikot lang ang daan.'],
+  tanod_chat_0: ['sheepish but cocky', 'Curfew na, pero sige, gutom ako.'],
+  engkanto_chat_0: ['smooth, otherworldly', 'Ang bango ng gabi, hindi ba?'],
+  multo_chat_0: ['faint hollow whisper', 'Anong taon na ba ngayon?'],
+  aswang_chat_0: ['low, sinister and hungry', 'Mag-isa ka lang ba umuuwi?'],
+  balatkayo_chat_0: ['friendly at first, then unsettling', 'Ang init ng katawan mo... este, ng balut mo.'],
+  narr_liwayway: ['slow cinematic storyteller, hushed', 'Tumitilaok na ang manok...'],
+  nanay_pahinga: ['warm, loving mother, soft', 'Anak, pahinga ka muna. Ako na ang magluluto.'],
+  folk_pandesal: ['early-morning street vendor cry', 'Pandesal! Mainit na pandesal!'],
+  nanay_nilaga: ['warm, loving mother, soft', 'Nilaga ko na ang mga balut mo.'],
+  nanay_gising: ['warm, loving mother, soft', 'Isko, gising na. Gabi na.'],
+  isko_tawad: ['polite young balut vendor giving in to a haggle', 'Sige po, bigay ko na.'],
 };
 
 const root = new URL('../', import.meta.url), out = new URL('voice/', root);

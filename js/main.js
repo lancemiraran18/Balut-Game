@@ -23,6 +23,7 @@ import { tick } from './audio.js';
 import { createStory } from './story.js';
 import { createPlus } from './plus.js';
 import { createLife } from './life.js';
+import { bump, physics } from './extra.js';
 const $ = id => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -205,11 +206,11 @@ renderer.setAnimationLoop(() => {
     vel.x += (wantX - vel.x) * k; vel.y += (wantZ - vel.y) * k;
     if (shop.riding) shop.drive(dt, input, vel);
     const { x: px, z: pz } = body.position;
-    if (world.free(px + vel.x * dt, body.position.z)) body.position.x += vel.x * dt; else vel.x = 0;
-    if (world.free(body.position.x, pz + vel.y * dt)) body.position.z += vel.y * dt; else vel.y = 0;
+    if (world.free(px + vel.x * dt, body.position.z)) body.position.x += vel.x * dt; else { bump(vel.x); vel.x *= -0.25; }
+    if (world.free(body.position.x, pz + vel.y * dt)) body.position.z += vel.y * dt; else { bump(vel.y); vel.y *= -0.25; }
     if (who?.visible) { // people are solid
       const ax = body.position.x - who.position.x, az = body.position.z - who.position.z, d = Math.hypot(ax, az);
-      if (d > 0 && d < 0.65 && world.free(who.position.x + ax / d * 0.65, who.position.z + az / d * 0.65)) { body.position.x = who.position.x + ax / d * 0.65; body.position.z = who.position.z + az / d * 0.65; }
+      if (d > 0 && d < 0.65 && world.free(who.position.x + ax / d * 0.65, who.position.z + az / d * 0.65)) { body.position.x = who.position.x + ax / d * 0.65; body.position.z = who.position.z + az / d * 0.65; bump(Math.hypot(vel.x, vel.y), true); }
     }
     const moved = Math.hypot(body.position.x - px, body.position.z - pz);
     if (moved > 0.001) {
@@ -220,6 +221,7 @@ renderer.setAnimationLoop(() => {
     camera.getWorldDirection(fwd); listen(body.position, fwd);
     camera.rotation.z = -(vel.x * c - vel.y * s) * 0.004 - (shop.riding ? input.lookX * 1.5 - shop.lean * 0.6 : 0); // lean into moves and turns
     scares.update(dt, !story.busy && !market.customer && !market.calling && !life.buying && !shop.open && !tik.riding);
+    physics(dt, { scene, body, camera, eggs, moved, wading: world.wading(body.position.x, body.position.z) && !tik.riding });
     life.update(dt, p, input, [mum, shop.keeper]);
   } else if (started || pad) {
     const live = buttons.filter(b => !b.hidden && !b.disabled);

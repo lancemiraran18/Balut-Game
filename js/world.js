@@ -110,10 +110,11 @@ export function buildWorld(scene) {
     for (let x = 0; x < 128; x += 16) { g.fillStyle = pick(['#8a7054', '#7c6248', '#93795a']); g.fillRect(x, 0, 16, 128); g.fillStyle = '#3f2f20'; g.fillRect(x, 0, 2, 128); }
     for (let i = 0; i < 300; i++) { g.fillStyle = '#0002'; g.fillRect(R() * 128, R() * 128, 1, rand(4, 18)); }
   });
-  const yero = paint(64, 64, g => { for (let y = 0; y < 64; y += 8) { g.fillStyle = '#76564a'; g.fillRect(0, y, 64, 4); g.fillStyle = '#4a342e'; g.fillRect(0, y + 4, 64, 4); } });
+  const yero = paint(64, 64, g => { g.fillStyle = '#6e5628'; g.fillRect(0, 0, 64, 64); for (let i = 0; i < 500; i++) { g.fillStyle = pick(['#a88a45', '#8a6f34', '#4d3b1a']); g.fillRect(R() * 64, R() * 64, 1, rand(6, 14)); } for (let y = 14; y < 64; y += 16) { g.fillStyle = '#3a2c12'; g.fillRect(0, y, 64, 2); } });
+  const sawali = paint(64, 64, g => { for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) { g.fillStyle = (x + y) % 2 ? '#b8965a' : '#8f7040'; g.fillRect(x * 8, y * 8, 8, 8); g.fillStyle = '#5a4424'; g.fillRect(x * 8, y * 8, (x + y) % 2 ? 8 : 1, (x + y) % 2 ? 1 : 8); } });
   yero.repeat.set(1, 1.6);
-  const gable = new THREE.Shape([[-2.6, 0], [0, 1.7], [2.6, 0]].map(p => new THREE.Vector2(...p)));
-  many(new THREE.BoxGeometry(4, 3, 5), mat(0xffffff, { map: tile(planks, 2, 1) }), houses.map(([x, , z]) => [x, 1.5, z]));
+  const gable = new THREE.Shape([[-2.9, -0.2], [0, 2.4], [2.9, -0.2]].map(p => new THREE.Vector2(...p)));
+  many(new THREE.BoxGeometry(4, 3, 5), mat(0xffffff, { map: tile(sawali, 3, 2) }), houses.map(([x, , z]) => [x, 1.5, z]));
   many(new THREE.ExtrudeGeometry(gable, { depth: 5.7, bevelEnabled: false }).translate(0, 0, -2.85), mat(0xffffff, { map: yero, metalness: 0.25, roughness: 0.55 }), houses.map(([x, , z]) => [x, 3, z]));
   const wood = mat(0x3b2717), front = (dx, y, dz) => houses.map(([x, s, z]) => [x - s * dx, y, z + dz, -s * PI / 2]);
   many(new THREE.PlaneGeometry(1.1, 2.1), mat(0xffffff, { map: door }), front(2.02, 1.15, -1.5), false);
@@ -121,6 +122,11 @@ export function buildWorld(scene) {
   many(new THREE.BoxGeometry(1.4, 0.18, 0.6), mat(0x77736a), front(2.3, 0.09, -1.5));
   many(new THREE.BoxGeometry(1.6, 0.09, 0.18), wood, [...front(2.08, 1.02, 0.4), ...front(2.08, 2.19, 0.4)]);
   many(new THREE.BoxGeometry(0.16, 3, 0.16), wood, houses.flatMap(([x, , z]) => [[-2, -2.5], [-2, 2.5], [2, -2.5], [2, 2.5]].map(([a, b]) => [x + a, 1.5, z + b])));
+  // stone footing, propped window awning, porch rail
+  many(new THREE.BoxGeometry(4.01, 0.6, 5.01), mat(0x77736a, { map: speckle('#999', '#666', '#bbb') }), houses.map(([x, , z]) => [x, 0.3, z]));
+  many(new THREE.BoxGeometry(1.8, 0.07, 0.7), mat(0xffffff, { map: yero }), front(2.35, 2.35, 0.4));
+  many(new THREE.BoxGeometry(2.2, 0.08, 0.08), mat(0x8a7a3a), [...front(2.5, 0.9, 1), ...front(2.5, 0.55, 1)]);
+  many(new THREE.BoxGeometry(0.08, 0.9, 0.08), mat(0x8a7a3a), [-0.1, 0.45, 1, 1.55, 2.1].flatMap(d => front(2.5, 0.45, d)));
   const capiz = paint(64, 64, g => {
     g.fillStyle = '#3a2414'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#e8c887';
     for (let a = 4; a < 64; a += 15) for (let b = 4; b < 64; b += 15) g.fillRect(a, b, 12, 12);
@@ -160,14 +166,23 @@ export function buildWorld(scene) {
   const warmth = (x, y, z, power, reach) => { const l = new THREE.PointLight(0xff9240, power, reach, 1.6); l.position.set(x, y, z); scene.add(l); };
 
   // Isko's house
-  room(-10, 40, 6, 7, 3, 'e', 0xffffff, tile(planks, 2, 1));
-  mesh(new THREE.ExtrudeGeometry(gable, { depth: 5.7, bevelEnabled: false }).translate(0, 0, -2.85), mat(0xffffff, { map: yero }), -10, 3.08, 40).scale.set(1.3, 1, 1.33);
-  mesh(new THREE.PlaneGeometry(1.4, 1.1), lit, -6.88, 1.6, 42.2, PI / 2);
-  sign('Bahay ni Isko', -6.87, 2.65, 40, PI / 2);
+  room(-10, 40, 8, 9, 3.4, 'e', 0xffffff, tile(sawali, 4, 2));
+  mesh(new THREE.ExtrudeGeometry(gable, { depth: 5.7, bevelEnabled: false }).translate(0, 0, -2.85), mat(0xffffff, { map: yero }), -10, 3.6, 40).scale.set(1.55, 1.15, 1.7);
+  mesh(new THREE.PlaneGeometry(1.4, 1.1), lit, -5.88, 1.7, 42.8, PI / 2);
+  mesh(new THREE.PlaneGeometry(1.4, 1.1), lit, -5.88, 1.7, 37.2, PI / 2);
+  for (const z of [35.6, 38.3, 41.7, 44.4]) box(0.16, 2.9, 0.16, 0x8a7a3a, -4.5, 1.45, z); // porch
+  box(1.9, 0.1, 9.6, 0x6e5628, -5, 2.95, 40);
+  for (const [a, b] of [[35.6, 38.3], [41.7, 44.4]]) for (const y of [0.55, 0.95]) box(0.07, 0.07, b - a, 0x8a7a3a, -4.5, y, (a + b) / 2);
+  for (const x of [-14.1, -5.9]) for (const z of [35.4, 44.6]) box(0.3, 3.5, 0.3, 0x3b2717, x, 1.75, z);
+  box(1.6, 0.02, 2.2, 0xa8884a, -9.4, 0.06, 42.6); // banig
+  box(1.2, 0.08, 0.35, 0x3b2717, -9, 1.7, 35.7); candle(-9.4, 1.82, 35.7); candle(-8.6, 1.82, 35.7); box(0.22, 0.4, 0.15, 0x8c1f16, -9, 1.94, 35.7); box(0.14, 0.14, 0.14, 0xd9a878, -9, 2.22, 35.7); // altar
+  box(1.8, 0.1, 0.5, 0x8a7a3a, -8, 0.45, 44); block(-8, 44, 0.9, 0.25); // bamboo bench
+  mesh(new THREE.SphereGeometry(0.28, 14, 10), mat(0x8a4a2a), -13.3, 0.28, 36.2); mesh(new THREE.SphereGeometry(0.2, 14, 10), mat(0x8a4a2a), -12.7, 0.2, 36); // palayok
+  sign('Bahay ni Isko', -5.87, 2.7, 40, PI / 2);
   box(1.3, 0.4, 2.2, 0x4a2f1a, -12.1, 0.24, 42); box(1.25, 0.14, 1.5, 0x6e2630, -12.1, 0.5, 41.7); box(0.8, 0.14, 0.4, 0xbab4a4, -12.1, 0.5, 42.8); block(-12.1, 42, 0.65, 1.1);
   box(1.1, 0.08, 0.7, 0x5a3a20, -12, 0.8, 37.4); box(0.9, 0.76, 0.5, 0x3b2717, -12, 0.4, 37.4); block(-12, 37.4, 0.55, 0.35);
   box(0.45, 0.26, 0.2, 0x6a5a48, -12.3, 0.98, 37.4); candle(-11.7, 0.92, 37.4); warmth(-11.3, 1.7, 38.6, 3, 7);
-  box(0.06, 0.8, 0.09, 0x2a1a0c, -12.85, 2, 40); box(0.06, 0.09, 0.5, 0x2a1a0c, -12.85, 2.15, 40);
+  box(0.06, 0.8, 0.09, 0x2a1a0c, -13.85, 2, 40); box(0.06, 0.09, 0.5, 0x2a1a0c, -13.85, 2.15, 40);
 
   // tindahan
   room(10, 38, 4, 4, 3, 'w', 0x3f6a6a, null, true);
@@ -209,7 +224,7 @@ export function buildWorld(scene) {
     b.computeVertexNormals(); return b.rotateY(i * 0.7).translate(rand(-0.1, 0.1), -0.35, rand(-0.1, 0.1));
   }));
   many(clump, mat(0x86a046, { side: THREE.DoubleSide }), rice, false);
-  const indoors = [[-13, -7, 36, 44], [8, 12, 36, 40], [-7, 7, -134, -114], [13, 23, -78, -70]];
+  const indoors = [[-15, -4, 35, 45], [8, 12, 36, 40], [-7, 7, -134, -114], [13, 23, -78, -70]];
   many(clump.clone().scale(1.4, 0.35, 1.4), mat(0x55732f, { side: THREE.DoubleSide }), scatter(2600, -45, 45, -140, 80, 0.12, (x, z) => Math.abs(x) > 3.5 && Math.abs(z + 95) > 3.5 && !indoors.some(([a, b, c, d]) => x > a && x < b && z > c && z < d)), false);
   flat(120, 102, mat(0x0d1a20, { roughness: 0.12, metalness: 0.6 }), 90, 0.015, 59);
 
@@ -279,6 +294,7 @@ export function buildWorld(scene) {
 
   // river and old bridge
   const water = mat(0x0b2233, { roughness: 0.08, metalness: 0.7 });
+  water.bumpMap = tile(speckle('#888', '#222', '#ddd'), 60, 2); water.bumpScale = 3;
   flat(435, 14, water, 32.5, 0.03, 150);
   box(5, 0.1, 18, 0x5b4630, 0, 0.06, 150);
   const rails = [];
@@ -314,7 +330,7 @@ export function buildWorld(scene) {
     && Math.hypot(x + 190, z - 150) > 8.5 // pool
     && !colliders.some(([a, b, w, d]) => Math.abs(x - a) < w && Math.abs(z - b) < d);
   const update = (dt, p) => {
-    streak.offset.y += dt * 0.7; sky.position.set(p.x, 0, p.z);
+    streak.offset.y += dt * 0.7; water.bumpMap.offset.x += dt * 0.012; water.bumpMap.offset.y = Math.sin(performance.now() / 900) * 0.04; sky.position.set(p.x, 0, p.z);
     for (const o of doors) {
       const near = Math.hypot(p.x - o.x, p.z - o.z) < 2.6;
       if (near !== o.was) { o.was = near; creak(); }

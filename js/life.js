@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { can } from './input.js';
 import { createCharacter, disposeCharacter } from './characters.js';
+import { dream } from './extra.js';
 import { say, caption, coin, gong, stinger, talking } from './audio.js';
 
 const R = Math.random, pick = a => a[R() * a.length | 0];
@@ -147,10 +148,10 @@ export function createLife({ scene, body, camera, renderer, lamp, world, market,
       }
 
       // sleep on Isko's bed: one hour passes and courage returns
-      if (!nap && free && dist(-12.1, 42) < 2.1 && can(pressed, 'talk', 'Sleep')) { nap = 4; rest = [body.position.clone(), camera.rotation.x]; veil.textContent = 'Zzz…'; veil.style.opacity = 1; }
+      if (!nap && free && dist(-12.1, 42) < 2.1 && can(pressed, 'talk', 'Sleep')) { nap = 30; rest = [body.position.clone(), camera.rotation.x]; }
       if (nap) {
-        nap = Math.max(0, nap - dt); body.position.copy(rest[0]); camera.position.y = 0.8; camera.rotation.x = 1.2;
-        if (!nap) { camera.rotation.x = rest[1]; veil.style.opacity = 0; story.skip(1); market.bless(); say('isko_tulog', 'Nakapagpahinga rin.', 'You slept an hour. Your courage is back.'); }
+        nap = Math.max(0, nap - dt); dream(1 - nap / 30, { scene, body, camera, rest: rest[0] });
+        if (!nap) { camera.position.x = 0; camera.rotation.x = rest[1]; story.skip(1); market.bless(); say('isko_tulog', 'Nakapagpahinga rin.', 'You slept well. Your courage is back.'); }
       }
 
       // after 1 AM a pale figure sometimes crosses the road ahead

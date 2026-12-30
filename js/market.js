@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { sfx } from './audio.js';
 import { input, rumble } from './input.js';
 
+import { chat } from './extra.js';
 const rand = (a, b) => a + Math.random() * (b - a);
 export const HOME = { x: -6, z: 40 };
 const GOAL = 150, PRICE = 25;
@@ -47,6 +48,12 @@ export function createMarket({ scene, body, world, eggs }) {
   let pick = 1;
   const tags = document.body.appendChild(document.createElement('div')); tags.id = 'price'; tags.hidden = true;
   OFFERS.forEach(([price], i) => { const b = tags.appendChild(document.createElement('button')); b.textContent = `${i + 1}: ₱${price}`; b.onclick = () => input.pressed.add(`item${i + 1}`); });
+  for (const [a, t] of [['talk', 'E: Sell'], ['chat', 'F: Talk'], ['accept', 'V: Accept'], ['back', 'Q: Refuse']]) { const b = tags.appendChild(document.createElement('button')); b.textContent = t; b.onclick = () => input.pressed.add(a); }
+  tags.style.cssText = 'flex-wrap:wrap;justify-content:center;width:min(440px,94vw)';
+  function accept() {
+    if (!stocked()) return say('isko_ubos', 'Ubos na po.', 'The basket is empty.');
+    c.price = KINDS[c.kind]?.[0] ?? 25; say('isko_tawad', 'Sige po, bigay ko na.', `Deal at ₱${c.price}.`); c.state = 'deal'; c.t = 0;
+  }
   function quote(i) {
     if (!stocked()) return say('isko_ubos', 'Ubos na po.', 'The basket is empty.');
     const [price, ...line] = OFFERS[i]; say(...line); c.price = price; c.state = 'deal'; c.t = 0;
@@ -147,6 +154,8 @@ export function createMarket({ scene, body, world, eggs }) {
         if (pressed.has('next')) pick = (pick + 1) % 3;
         if (n >= 0) quote(n);
         else if (pressed.has('talk')) quote(pick);
+        else if (pressed.has('chat') || pressed.has('up')) chat(c);
+        else if (pressed.has('accept') || pressed.has('down')) accept();
         else if (pressed.has('back')) refuse();
         else if (d > 6) { c.state = 'come'; c.t = 0; }
       } else if (c.state === 'deal') {
