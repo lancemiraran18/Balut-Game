@@ -68,11 +68,11 @@ export function createShop({ scene, body, world, market, creatures, cinema }) {
   const draw = () => {
     panel.innerHTML = icons(`<p style="margin:0 0 8px;line-height:44px">Aleng Jenny · ₱${market.money}</p><button data-x aria-label="Close store" style="position:absolute;top:12px;right:12px;width:44px;height:44px;margin:0;padding:0;font-size:30px;line-height:1">×</button>` + GOODS.map(([id, name, what, price], i) =>
       `<p data-i="${i}" style="margin:2px 0;padding:6px 8px;cursor:pointer;${i === pick ? 'background:#8c1f16;color:#ffe9bd' : ''}">${i + 1}. ${name} ₱${price} <small>${owned[id] ? 'owned' : what}</small></p>`).join('') +
-      '<p class="keys" style="margin:6px 0 0">{back} Close</p>');
+      '<p class="keys" style="margin:6px 0 0">{buy} Buy · {back} Close</p>');
   };
   panel.onclick = e => {
     const row = e.target.closest('[data-i]');
-    if (row) { pick = +row.dataset.i; input.pressed.add('talk'); } else if (e.target.closest('[data-x]')) input.pressed.add('back');
+    if (row) { pick = +row.dataset.i; input.pressed.add('buy'); } else if (e.target.closest('[data-x]')) input.pressed.add('back');
   };
   const show = on => { open = on; panel.style.display = on ? '' : 'none'; document.body.classList.toggle('shop', on); if (on) draw(); };
   function greet() {
@@ -119,12 +119,12 @@ export function createShop({ scene, body, world, market, creatures, cinema }) {
     update(dt, pressed, input, blocked) {
       const near = dist(8, 38) < 4;
       if (dist(9.45, 38) < 7) jenny.rotation.y = Math.atan2(body.position.x - 9.45, body.position.z - 38);
-      if (!open && near && !bike.riding && !market.customer && can(pressed, 'talk', 'Shop')) { show(true); greet(); }
+      if (!open && near && !bike.riding && !market.customer && (can(pressed, 'buy', 'Shop') || pressed.has('talk'))) { show(true); greet(); }
       else if (open) {
         const digit = GOODS.findIndex((g, i) => pressed.has(`item${i + 1}`));
         const turn = pressed.has('down') || pressed.has('next') ? 1 : pressed.has('up') || pressed.has('prev') ? GOODS.length - 1 : 0;
         if (digit >= 0 || turn) { pick = digit >= 0 ? digit : (pick + turn) % GOODS.length; draw(); }
-        if (pressed.has('talk')) buy();
+        if (pressed.has('buy')) buy();
         if (pressed.has('back') || !near) { show(false); say('jenny_paalam', 'Balik ka, ha? Huwag kang magpapagabi.', 'Come back. Do not stay out too late.'); }
         input.moveX = input.moveY = 0;
       }

@@ -14,6 +14,7 @@ const BTN = {
   call: [key(svg('<path d="M3 9v6h18V9"/>') + 'Space', 'space'), 'Space bar', face('X'), 'X button'],
   talk: [key('E'), 'E key', face('A'), 'A button'],
   back: [key('Q'), 'Q key', face('B'), 'B button'],
+  buy: [key('J'), 'J key', face('A'), 'A button'],
   tabi: [key('T'), 'T key', face('Y'), 'Y button'],
   item: [['1', '2', '3'].map(k => key(k)).join(''), 'Keys 1 to 3', svg('<path d="M8 2h8v6h6v8h-6v6H8v-6H2V8h6z"/><path class="on" d="M2 8h6v8H2zM16 8h6v8h-6z"/>'), 'D-pad'],
   use: [svg(mouse('M7 2.5C4 3 2.5 5 2.5 8v2H7z'), 16), 'Left click', pad('RT', 'trigger'), 'Right trigger'],
@@ -35,7 +36,7 @@ const GUIDE = [
   ['Stay safe', ['item', 'Choose item'], ['use', 'Use item'], ['shirt', 'Hold to turn shirt'], ['tabi', 'Say tabi-tabi po'], ['bike', 'Bicycle (buy it first)'], ['whistle', 'Call your tikbalang']],
 ];
 const guide = () => icons(GUIDE.map(([title, ...rows]) => `<section><h2>${title}</h2>${rows.map(([a, label, lit]) => `<p${lit ? ' class="w"' : ''}><span>{${a}}</span>${label}</p>`).join('')}</section>`).join('') +
-  '<footer>At home, {talk} refills eggs and salt. At the store, {talk} opens the shop. {pause} pauses</footer>');
+  '<footer>At home, {talk} refills eggs and salt. At the store, {buy} buys. {pause} pauses</footer>');
 
 // H or View toggles the panel; the choice is remembered. Returns the toggle.
 export function mountGuide(panel, button) {
