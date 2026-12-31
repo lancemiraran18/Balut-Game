@@ -162,29 +162,24 @@ const vel = new THREE.Vector2(); // x, z in metres per second
 
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05); time += dt;
-  const hasPad = poll(dt, !playing || shop.open || story.choosing), p = input.pressed, pad = input.device === 'pad';
+  const hasPad = poll(dt), p = input.pressed, pad = input.device === 'pad';
   input.lookX *= opt.look; input.lookY *= opt.look;
   if (p.has('hide')) toggleGuide();
   if (playing) {
     if (p.has('pause')) pause();
-    // an open menu owns its keys, so they do not also switch the hand item, sell or refuse
-    const without = re => new Set([...p].filter(a => !re.test(a)));
-    const rest = shop.open ? without(/^(talk|back|item\d|up|down|prev|next)$/) : p;
-    // price keys while a customer waits; the touch Switch button ('next') still switches
-    const hand = !shop.open && market.customer?.state === 'wait' ? without(pad ? /^(item\d|up|down|prev|next)$/ : /^(item\d|up|down)$/) : rest;
-    market.update(dt, rest);
-    creatures.update(dt, hand);
-    tik.update(dt, rest);
-    kapre.update(dt, rest);
-    duwende.update(dt, rest);
-    diwata.update(dt, rest);
-    tiyanak.update(dt, rest);
-    lady.update(dt, rest);
+    market.update(dt, p);
+    creatures.update(dt, p);
+    tik.update(dt, p);
+    kapre.update(dt, p);
+    duwende.update(dt, p);
+    diwata.update(dt, p);
+    tiyanak.update(dt, p);
+    lady.update(dt, p);
     story.flying || santelmo.update(dt);
-    story.update(dt, rest);
-    aswang.update(dt, rest);
-    plus.update(dt, rest);
-    hands.update(dt, shop.riding);
+    story.update(dt, p);
+    aswang.update(dt, p);
+    plus.update(dt, p);
+    hands.update(dt, shop.riding, creatures.salt);
     cinema.update(dt);
     if (body.position.distanceTo(mum.position) < 6) mum.rotation.y = Math.atan2(body.position.x - mum.position.x, body.position.z - mum.position.z);
     const who = market.customer?.model ?? aswang.near, close = who && body.position.distanceTo(who.position) < 6;
@@ -227,7 +222,7 @@ renderer.setAnimationLoop(() => {
     camera.rotation.z = -(vel.x * c - vel.y * s) * 0.004 - (shop.riding ? input.lookX * 1.5 - shop.lean * 0.6 : 0); // lean into moves and turns
     scares.update(dt, !story.busy && !market.customer && !market.calling && !life.buying && !shop.open && !tik.riding);
     physics(dt, { scene, body, camera, eggs, moved, wading: world.wading(body.position.x, body.position.z) && !tik.riding });
-    life.update(dt, rest, input, [mum, shop.keeper]);
+    life.update(dt, p, input, [mum, shop.keeper]);
   } else if (started || pad) {
     const live = buttons.filter(b => !b.hidden && !b.disabled);
     if (p.has('up')) sel += live.length - 1;

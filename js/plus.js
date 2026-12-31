@@ -16,10 +16,10 @@ const MAP = [['Bahay', -10, 40], ['Tindahan', 10, 38], ['Kapilya', 0, -124], ['B
 const ROADS = [[0, -196, 0, -28], [-150, 0, 0, 0], [0, 0, 150, 0], [-150, -95, 110, -95], [-150, -165, -150, -95], [110, -147, 110, -95], [-172, 136, 0, 136]];
 // action, label, icon path, held
 const BTN = [['talk', 'Talk', 'M12 3c4 0 7 7 7 11a7 7 0 0 1-14 0c0-4 3-11 7-11z'], ['call', 'Call', 'M3 10v4h4l9 5V5L7 10zM19 9q3 3 0 6'], ['back', 'Refuse', 'M6 6l12 12M18 6L6 18'],
-  ['buy', 'Shop', 'M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1'],
   ['use', 'Use', 'M4 20l7-7M14 4v3M20 10h-3M19 5l-3 3M11 8h.1M16 13h.1'], ['next', 'Switch', 'M4 8h13l-3-3M20 16H7l3 3'], ['tabi', 'Excuse me', 'M12 4v16M12 6l-6 9v5M12 6l6 9v5'],
   ['run', 'Run', 'M5 6l6 6-6 6M13 6l6 6-6 6', 1], ['inspect', 'Look', 'M2 12q10-12 20 0-10 12-20 0zM10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0', 1], ['shirt', 'Flip shirt', 'M8 4l-5 4 2 3 2-1v10h10V10l2 1 2-3-5-4q-4 3-8 0z', 1],
   ['whistle', 'Whistle', 'M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'],
+  ['shop', 'Shop', 'M3 9l2-5h14l2 5zM5 9v11h14V9M10 20v-6h4v6'],
   ['bike', 'Bike', 'M2 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0M14 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0M6 16l4-8h5l3 8M10 8l5 8H6'], ['pause', 'Pause', 'M8 5v14M16 5v14']];
 const CSS = `#goal{top:176px;right:8px;border:2px solid #b9915c;border-radius:8px}
 #map,#stat{position:fixed;pointer-events:none;background:#0a1226d9;border:2px solid #b9915c}
@@ -40,10 +40,10 @@ canvas{touch-action:none}
 #pads button[hidden]{display:none}#pads button:active{background:#8c1f16}
 #pads svg{display:block;margin:auto;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
 #pads [data-a=talk]{--x:16px;--y:16px;width:84px;height:84px;font-size:17px;background:#8c1f16}
-#pads [data-a=call]{--x:112px;--y:16px}#pads [data-a=back],#pads [data-a=buy]{--x:26px;--y:112px}#pads [data-a=run]{--x:184px;--y:16px}
+#pads [data-a=call]{--x:112px;--y:16px}#pads [data-a=back]{--x:26px;--y:112px}#pads [data-a=run]{--x:184px;--y:16px}
 #pads [data-a=use]{--x:104px;--y:92px}#pads [data-a=inspect]{--x:26px;--y:184px}#pads [data-a=next]{--x:180px;--y:92px}
 #pads [data-a=tabi]{--x:104px;--y:168px}#pads [data-a=shirt]{--x:180px;--y:168px}#pads [data-a=bike]{--x:256px;--y:16px}
-#pads [data-a=whistle]{--x:256px;--y:92px}
+#pads [data-a=whistle]{--x:256px;--y:92px}#pads [data-a=shop]{--x:256px;--y:168px}
 #pads [data-a=pause]{left:calc(8px + env(safe-area-inset-left));top:8px;right:auto;bottom:auto;width:48px;height:48px;font-size:0;border-radius:8px}
 body.shop #pads,body.shop #stick{display:none}body.touch #guide,body.touch #shop .keys{display:none}
 body.touch{-webkit-user-select:none;-webkit-touch-callout:none}body.touch #menu{padding-left:0}#menu{place-content:safe center}
@@ -138,8 +138,7 @@ export function createPlus({ scene, body, market, story, cinema, eggs, shop, can
       if (order) {
         order[3] -= dt;
         if (dist(order[1], order[2]) < 5 && !market.customer && can(pressed, 'talk', 'Deliver') && market.take()) {
-          market.pay(40); coin(); order = null; pressed.delete('talk'); pressed.delete('buy'); // a delivery wins over opening the store
-          buyer.leave(['Salamat! Ang init pa!', 'Thanks! Still warm!']);
+          market.pay(40); coin(); order = null; buyer.leave(['Salamat! Ang init pa!', 'Thanks! Still warm!']);
           say('suki_salamat', 'Ang bilis mo! Heto ang bayad, may tip pa.', 'So fast! Here is payment with a tip. (+₱40)');
         } else if (order[3] < 0) { order = null; buyer.leave(['Ang tagal mo naman!', 'You took too long!']); }
       } else if (!story.busy && !market.customer && (wait -= dt) <= 0) {

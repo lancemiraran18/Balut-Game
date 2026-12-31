@@ -5,14 +5,13 @@ import { BUILD, add, mat, createCreature } from './creatures.js';
 import { say, hush, hoof, neigh } from './audio.js';
 import { input } from './input.js';
 
-import { sculpt, strands } from './sculpt.js';
+import { sculpt, strands, goldHair } from './sculpt.js';
 const rand = (a, b) => a + Math.random() * (b - a);
 const ZONE = { x: -120, z: 0, half: 30 }; // the looping stretch of bamboo forest
 
 // To use a .glb later, return its scene here; keep userData.hairs (3 objects).
 BUILD.tikbalang = () => {
   const g = new THREE.Group(), S = 0x3a241a, H = 0x0c0806, K = 0x14100c;
-  const tube = (top, bottom, h) => new THREE.CylinderGeometry(top, bottom, h, 8);
   const parts = [[[-0.11, 1.38, 0], [0.11, 1.38, 0], 0.13, 0.13, S], [[0, 1.45, 0], [0, 1.85, 0.02], 0.12, 0.14, S], [[0, 1.95, 0], [0, 2.18, 0.02], 0.19, 0.22, S], [[-0.27, 2.2, 0], [0.27, 2.2, 0], 0.1, 0.1, S],
     [[0, 2.25, 0.02], [0, 2.65, 0.25], 0.13, 0.085, S], [[0, 2.73, 0.25], [0, 2.71, 0.34], 0.115, 0.1, S], [[0, 2.7, 0.36], [0, 2.46, 0.66], 0.085, 0.06, S], [[0, 2.58, 0.32], [0, 2.41, 0.57], 0.055, 0.04, S]];
   for (const s of [-1, 1]) {
@@ -26,11 +25,12 @@ BUILD.tikbalang = () => {
     strands(120, [0, 2.84, 0.16], 0.07, 0.65, H, { from: 1.8, to: 4.5, curl: 0.2, width: 0.02 }),
     strands(80, [0, 2.45, 0.02], 0.09, 0.55, H, { from: 2.2, to: 4.1, curl: 0.15, width: 0.02 }),
     strands(70, [0, 1.4, -0.14], 0.03, 1, H, { from: 2.6, to: 3.7, curl: 0.3, width: 0.02 }));
-  const gold = new THREE.MeshBasicMaterial({ color: 0xffc83a });
-  g.userData.hairs = [-1, 0, 1].map(i => {
-    const h = add(g, tube(0.012, 0.004, 0.42), gold, i * 0.08, 2.5 - Math.abs(i) * 0.12, -0.2);
-    h.rotation.x = -0.5; return h;
-  });
+  // three locks, plucked in this order: left and right of the neck (seen from the front), then the back
+  g.userData.hairs = [
+    [[-0.14, 2.76, 0.18], 0.035, 0.62, { from: 3.6, to: 5.9, curl: 0.12, width: 0.006 }],
+    [[0.14, 2.76, 0.18], 0.035, 0.62, { from: 0.4, to: 2.7, curl: 0.12, width: 0.006 }],
+    [[0, 2.62, -0.03], 0.095, 0.72, { from: 2.5, to: 3.8, curl: 0.22, width: 0.006 }],
+  ].map(([at, radius, length, opts]) => { const lock = goldHair(45, at, radius, length, opts); g.add(lock); return lock; });
   return face(g, /^tikbalang/, [2.43, 0.69, 0.045], [0.098, 2.75, 0.362], S, 'Tikbalang', 14);
 };
 

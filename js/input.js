@@ -4,7 +4,7 @@ export const can = (pressed, a, label) => (need.has(a) || need.set(a, label), pr
 export const opt = { look: 1, stick: 1 };
 export const touch = { on: false, x: 0, y: 0, lx: 0, ly: 0 };
 const DEAD = 0.15, keys = {};
-const KEYS = { KeyE: 'talk', KeyF: 'chat', KeyV: 'accept', KeyQ: 'back', KeyJ: 'buy', Space: 'call', Escape: 'pause', Digit1: 'item1', Digit2: 'item2', Digit3: 'item3', KeyT: 'tabi', KeyH: 'hide', KeyB: 'bike', KeyG: 'whistle', Digit4: 'item4', Digit5: 'item5', ArrowUp: 'up', ArrowDown: 'down' };
+const KEYS = { KeyE: 'talk', KeyF: 'chat', KeyV: 'accept', KeyQ: 'back', KeyJ: 'shop', KeyP: 'buy', Space: 'call', Escape: 'pause', Digit1: 'item1', Digit2: 'item2', Digit3: 'item3', KeyT: 'tabi', KeyH: 'hide', KeyB: 'bike', KeyG: 'whistle', Digit4: 'item4', Digit5: 'item5', ArrowUp: 'up', ArrowDown: 'down' };
 const PAD = { 0: 'talk', 1: 'back', 5: 'whistle', 2: 'call', 3: 'tabi', 9: 'pause', 12: 'up', 13: 'down', 7: 'use', 8: 'hide', 14: 'prev', 15: 'next', 11: 'bike' };
 let mx = 0, my = 0, prev = [], stickWas = 0, latch = false;
 addEventListener('keydown', e => { keys[e.code] = true; input.device = 'kb'; if (!e.repeat && KEYS[e.code]) input.pressed.add(KEYS[e.code]); });
@@ -14,7 +14,7 @@ addEventListener('mousemove', e => { if (document.pointerLockElement) { mx += e.
 // radial dead zone, rescaled so movement starts from zero
 function stick(x = 0, y = 0) { const m = Math.hypot(x, y); if (m < DEAD) return [0, 0]; const k = Math.min(1, (m - DEAD) / (1 - DEAD)) / m; return [x * k, y * k]; }
 
-export function poll(dt, menu) {
+export function poll(dt) {
   const k = c => keys[c] ? 1 : 0;
   input.moveX = k('KeyD') - k('KeyA'); input.moveY = k('KeyS') - k('KeyW');
   input.lookX = mx * 0.0022; input.lookY = my * 0.0022; mx = my = 0;
@@ -31,10 +31,8 @@ export function poll(dt, menu) {
   const down = pad.buttons.map(b => b.pressed);
   if (lx || ly || rx || ry || down.includes(true)) input.device = 'pad';
   down.forEach((d, i) => { if (d && !prev[i] && PAD[i]) input.pressed.add(PAD[i]); });
-  if (down[0] && !prev[0]) input.pressed.add('buy'); // no free pad button, so A buys too
   const dir = Math.abs(ly) > 0.6 ? Math.sign(ly) : 0;
-  // the stick steers menus only: walking must not switch items or answer a customer
-  if (menu && dir && dir !== stickWas) input.pressed.add(dir < 0 ? 'up' : 'down');
+  if (dir && dir !== stickWas) input.pressed.add(dir < 0 ? 'up' : 'down');
   stickWas = dir;
   if (down[10] && !prev[10]) latch = true;
   if (!lx && !ly) latch = false;

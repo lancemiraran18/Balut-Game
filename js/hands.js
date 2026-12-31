@@ -90,6 +90,15 @@ export function createHands({ camera, basket, eggs, market, body }) {
   add(inside, new THREE.SphereGeometry(0.014, 12, 10), mat(0xf2b632), -0.008, 0.022, 0.004);
   add(inside, new THREE.SphereGeometry(0.012, 12, 10), mat(0xf1e6cf), 0.01, 0.022, -0.004);
   const grains = Array.from({ length: 14 }, () => add(egg, new THREE.SphereGeometry(0.0014, 4, 3), mat(0xffffff, { emissive: 0x888888 })));
+  // coarse rock salt heaped in the left palm
+  const heap = new THREE.InstancedMesh(new THREE.BoxGeometry(0.0042, 0.0042, 0.0042), mat(0xf4f6f8, { roughness: 0.2, emissive: 0x60646a, flatShading: true }), 320), grain = new THREE.Object3D();
+  for (let i = 0; i < 320; i++) {
+    const a = Math.random() * 6.28, r = Math.sqrt(Math.random()), h = Math.random() * 0.024 * (1 - r);
+    grain.position.set(Math.cos(a) * r * 0.03, h - r * r * 0.007, Math.sin(a) * r * 0.03);
+    grain.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3); grain.scale.setScalar(0.6 + Math.random() * 0.9);
+    grain.updateMatrix(); heap.setMatrixAt(i, grain.matrix);
+  }
+  heap.position.set(0, 0.029, -0.008); left.group.add(heap);
   const offset = new THREE.Vector3(), OFFSETS = [[0, 0, 0], [0.04, 0.03, 0.03], [0.09, 0.08, 0.12], [0.05, 0.04, 0.05], [0.12, 0.1, 0.17]];
   let stage = 0;
   add(basket, new THREE.TorusGeometry(0.3, 0.022, 6, 32), mat(0x8a5e2c), 0, 0.09, 0, Math.PI / 2);
@@ -103,7 +112,7 @@ export function createHands({ camera, basket, eggs, market, body }) {
   return {
     hold(on, black = false) { held = on; chick.visible = black; },
     eat(n) { stage = n; egg.geometry = n ? shellOpen : shellWhole; inside.visible = n > 0; egg.scale.setScalar(1); },
-    update(dt, riding) {
+    update(dt, riding, salt) {
       t += dt;
       // the lamp is a damped pendulum: starting, stopping, turning and steps push it
       const c = Math.cos(body.rotation.y), s = Math.sin(body.rotation.y), wx = (body.position.x - last.x) / dt, wz = (body.position.z - last.z) / dt;
@@ -126,7 +135,9 @@ export function createHands({ camera, basket, eggs, market, body }) {
       const n = eggs.filter(e => e.visible).length, cust = market.customer, hot = eggs[0].material === warm;
       if (n < have) { give = 1.6; crack(); egg.material = warm; }
       have = n; give = Math.max(0, give - dt);
-      raise += ((held || give > 0 || (cust?.state === 'wait' && n > 0) ? 1 : 0) - raise) * Math.min(1, dt * 7);
+      const egging = held || give > 0 || (cust?.state === 'wait' && n > 0), salting = salt > 0 && !riding && !egging;
+      heap.visible = salting;
+      raise += ((egging || salting ? 1 : 0) - raise) * Math.min(1, dt * 7);
       const reach = give > 0 ? Math.sin((1 - give / 1.6) * Math.PI) : 0;
       left.group.visible = raise > 0.02;
       left.group.position.set(-0.14 + reach * 0.11, -0.46 + raise * 0.27 + reach * 0.07 + Math.sin(t * 2.3) * 0.004, -0.42 - reach * 0.36);
@@ -134,8 +145,8 @@ export function createHands({ camera, basket, eggs, market, body }) {
       egg.rotation.x = stage === 2 || stage === 4 ? 0.8 : 0.2;
       if (stage === 4) egg.scale.setScalar(Math.max(0.3, egg.scale.x - dt * 0.4)); // bites
       grains.forEach((p, i) => { p.visible = stage === 3; p.position.set(Math.sin(i * 9) * 0.015, 0.08 - ((t * 0.12 + i / 140) % 0.055), Math.cos(i * 7) * 0.015); });
-      left.curl(give > 0 && give < 0.6 ? 0.15 : 0.55, t);
-      egg.visible = give === 0 || give > 0.6;
+      left.curl(salting ? 0.4 : give > 0 && give < 0.6 ? 0.15 : 0.55, t);
+      egg.visible = !salting && (give === 0 || give > 0.6);
       if (give === 0) egg.material = eggs[0].material;
       if (cust?.state === 'wait') cust.model.userData.reach = reach * 1.2;
       steam.forEach((p, i) => {

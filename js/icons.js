@@ -14,7 +14,8 @@ const BTN = {
   call: [key(svg('<path d="M3 9v6h18V9"/>') + 'Space', 'space'), 'Space bar', face('X'), 'X button'],
   talk: [key('E'), 'E key', face('A'), 'A button'],
   back: [key('Q'), 'Q key', face('B'), 'B button'],
-  buy: [key('J'), 'J key', face('A'), 'A button'],
+  shop: [key('J'), 'J key', face('Y'), 'Y button'],
+  buy: [key('P'), 'P key', face('Y'), 'Y button'],
   tabi: [key('T'), 'T key', face('Y'), 'Y button'],
   item: [['1', '2', '3'].map(k => key(k)).join(''), 'Keys 1 to 3', svg('<path d="M8 2h8v6h6v8h-6v6H8v-6H2V8h6z"/><path class="on" d="M2 8h6v8H2zM16 8h6v8h-6z"/>'), 'D-pad'],
   use: [svg(mouse('M7 2.5C4 3 2.5 5 2.5 8v2H7z'), 16), 'Left click', pad('RT', 'trigger'), 'Right trigger'],
@@ -25,7 +26,7 @@ const BTN = {
   hide: [key('H'), 'H key', svg('<circle cx="12" cy="12" r="10"/><path d="M7 7.5h7v6H7zM10 10.5h7v6h-7z"/>'), 'View button'],
   pause: [key('Esc'), 'Escape key', svg('<circle cx="12" cy="12" r="10"/><path d="M7 8.5h10M7 12h10M7 15.5h10"/>'), 'Menu button'],
 };
-const TC = { talk: 'Tap', call: 'Tap', back: 'Refuse', use: 'Use', tabi: 'Excuse me', inspect: 'Look', run: 'Run', shirt: 'Flip shirt', bike: 'Bike', item: 'Switch', whistle: 'Whistle' };
+const TC = { talk: 'Tap', shop: 'Shop', call: 'Tap', back: 'Refuse', use: 'Use', tabi: 'Excuse me', inspect: 'Look', run: 'Run', shirt: 'Flip shirt', bike: 'Bike', item: 'Switch', whistle: 'Whistle' };
 const icon = a => { const [k, kn, g, gn] = BTN[a]; return `<span class="kb" role="img" aria-label="${kn}">${k}</span><span class="gp" role="img" aria-label="${gn}">${g}</span><b class="tc">${TC[a] ?? ''}</b>`; };
 export const icons = text => text.replace(/\{(\w+)\}/g, (m, a) => BTN[a] ? icon(a) : m);
 
@@ -36,7 +37,7 @@ const GUIDE = [
   ['Stay safe', ['item', 'Choose item'], ['use', 'Use item'], ['shirt', 'Hold to turn shirt'], ['tabi', 'Say tabi-tabi po'], ['bike', 'Bicycle (buy it first)'], ['whistle', 'Call your tikbalang']],
 ];
 const guide = () => icons(GUIDE.map(([title, ...rows]) => `<section><h2>${title}</h2>${rows.map(([a, label, lit]) => `<p${lit ? ' class="w"' : ''}><span>{${a}}</span>${label}</p>`).join('')}</section>`).join('') +
-  '<footer>At home, {talk} refills eggs and salt. At the store, {buy} buys. {pause} pauses</footer>');
+  '<footer>At home, {talk} refills eggs and salt. At the store, {talk} talks, {shop} shows items, {buy} buys, {back} closes. {pause} pauses</footer>');
 
 // H or View toggles the panel; the choice is remembered. Returns the toggle.
 export function mountGuide(panel, button) {

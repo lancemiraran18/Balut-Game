@@ -5,7 +5,7 @@ import { say, hush, tiktik, screech, swish } from './audio.js';
 import { rumble } from './input.js';
 import { HOME } from './market.js';
 
-import { sculpt, strands } from './sculpt.js';
+import { sculpt, strands, goldHair } from './sculpt.js';
 const rand = (a, b) => a + Math.random() * (b - a);
 const test = new URLSearchParams(location.search).get('creature') === 'manananggal';
 export const mat = (color, o) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...o });
@@ -66,7 +66,7 @@ function item(color) {
 
 export function createCreatures({ scene, body, camera, market, bag }) {
   let m = null, due = test ? 5 : rand(60, 120), hushed = false, t = 0, held = 0, salt = 5, cloud = null, heard = false;
-  const hands = [item(0xcdb68a), item(0xe9e0e4), item(0xd9a520)]; hands.forEach(h => camera.add(h)); // salt pouch, garlic
+  const hands = [new THREE.Object3D(), item(0xe9e0e4), goldHair(40, [0.08, -0.15, -0.45], 0.006, 0.17, { width: 0.002, curl: 0.04 })]; hands.forEach(h => camera.add(h)); // salt is drawn in hands.js, then garlic, golden hairs
   const near = p => Math.hypot(body.position.x - p.x, body.position.z - p.z);
   const head = () => body.position.clone().setY(1.5);
 
@@ -131,6 +131,7 @@ export function createCreatures({ scene, body, camera, market, bag }) {
   return {
     get held() { return held; },
     refill() { salt += 5; },
+    get salt() { return held === 0 ? salt : 0; },
     get label() { return [`Holding salt (${salt}).`, 'Holding garlic.', 'Holding the golden hairs: {use} to ride'][held]; },
     update(dt, pressed) {
       t += dt;

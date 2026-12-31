@@ -71,3 +71,14 @@ export function strands(count, [x, y, z], radius, length, color, { from = 0, to 
   const m = new THREE.Mesh(mergeGeometries(list), new THREE.MeshStandardMaterial({ color, roughness: 0.7, side: THREE.DoubleSide }));
   m.castShadow = true; return m;
 }
+
+// two gold tones and a soft glow, so a lock reads as golden hair at night
+export function goldHair(count, at, radius, length, opts) {
+  const g = new THREE.Group();
+  for (const c of [0xb8860b, 0xffd766]) {
+    const m = strands(count, at, radius, length, c, opts);
+    Object.assign(m.material, { metalness: 0.35, roughness: 0.28, emissiveIntensity: 0.45 });
+    m.material.emissive.set(c); g.add(m);
+  }
+  return g;
+}

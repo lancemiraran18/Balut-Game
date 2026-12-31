@@ -115,7 +115,6 @@ export function createStory({ scene, body, camera, market, cinema, hands, world,
   const story = {
     silent: false, // after 1 AM: no footsteps, no head bob
     get flying() { return phase === 'fly'; },
-    get choosing() { return phase === 'choose'; },
     get clock() { const m = Math.floor(t / HOUR * 60); return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} AM · Night ${night}`; },
     skip(hours) { t += hours * HOUR; },
     get busy() { return !!phase || step > 0; },
